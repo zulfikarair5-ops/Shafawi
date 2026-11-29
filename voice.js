@@ -54,8 +54,10 @@
         frAcc += x[i] * x[i];
         if (++frN === FR) {
           const rms = Math.sqrt(frAcc / FR); frAcc = 0; frN = 0;
-          if (rms > Math.max(0.012, noise * 3.2)) speechAt = len + i;
-          else noise = noise * 0.97 + rms * 0.03;
+          // Paras bunyi latar: turun cepat, naik perlahan, supaya bahagian perlahan dalam bacaan
+          // yang panjang tidak menaikkan paras ini sehingga suara dianggap senyap.
+          if (rms > Math.min(0.04, Math.max(0.012, noise * 3.2))) speechAt = len + i;
+          else noise = rms < noise ? noise * 0.8 + rms * 0.2 : noise * 0.995 + rms * 0.005;
         }
       }
       len += x.length;
@@ -107,7 +109,7 @@
       if (speechAt < segStart) return;                 // tiada suara dalam tetingkap ini
       const paused = end - speechAt > SR * 0.6;          // berhenti seketika (waqaf / tarik nafas)
       if (end - segStart < SR * 0.3) return;
-      if (paused && lastPass > speechAt) return;         // tetingkap ini sudah disemak selepas berhenti
+      if (paused && lastPass > speechAt && end - lastPass < SR * 2) return; // sudah disemak selepas berhenti (semak semula setiap 2 s untuk berjaga-jaga)
       if (!paused && end - lastPass < SR * 0.2) return;
       if (end - segStart > SR * 14) segStart = end - SR * 14; // jangan biar tetingkap terlalu panjang
       pass(end, paused);
