@@ -131,11 +131,13 @@
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
       if (s.base < s.conf && (r.err ? r.err.pos < s.conf || r.err.hi === 0 : false)) {
-        const sh = x => ({ ...x, i: x.i + 1 }), score = x => x.err ? x.err.pos : 1e4 + x.j;
-        const ra = M.align(hyp, exp, s.base + 1);
-        let rb = null;
-        if (hyp.length > 1) { const t = M.align(hyp.slice(1), exp, s.base + 1); rb = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + 1 } }; }
-        for (const c of [ra, rb]) if (c && score(c) > score(r)) r = c;
+        const score = x => x.err ? x.err.pos : 1e4 + x.j;
+        for (let b = s.base; b <= s.conf; b++) for (let d = 0; d <= 2 && d < hyp.length; d++) {
+          if (b === s.base && !d) continue;
+          const t = M.align(hyp.slice(d), exp, b), sh = x => ({ ...x, i: x.i + d });
+          const c = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + d } };
+          if (score(c) > score(r)) r = c;
+        }
       }
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
