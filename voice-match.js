@@ -76,7 +76,8 @@
       if (j + 1 < exp.length && same(h, exp[j] + exp[j + 1])) { matched.push({ i, j: j + 1 }); i++; j += 2; continue; }
       // Pengguna mengulang beberapa perkataan sebelumnya: terima tanpa ralat.
       let back = -1;
-      for (let k = j - 1; k >= Math.max(0, j - 40); k--) if (same(h, exp[k]) && (i + 1 >= hyp.length || same(hyp[i + 1], exp[k + 1]))) { back = k; break; }
+      // Perkataan seterusnya mesti sepadan juga, kecuali ia perkataan terakhir yang mungkin belum habis dibaca.
+      for (let k = j - 1; k >= Math.max(0, j - 40); k--) if (same(h, exp[k]) && (i + 2 >= hyp.length || same(hyp[i + 1], exp[k + 1]))) { back = k; break; }
       if (back >= 0) { j = back + 1; i++; continue; }
       return { j, matched, err: { pos: j, heard: h, hi: i, last: i === hyp.length - 1 } };
     }
