@@ -59,18 +59,19 @@ export function fbank(wave) {
   return { data: out, T };
 }
 // Nyahkod CTC tamak: pulangkan perkataan dengan bingkai mula/akhir (1 bingkai = 40 ms).
+// l = bingkai huruf baru terakhir (huruf yang dipanjangkan, contoh mad, tidak mengubahnya).
 export function ctcWords(lp, Tout, V, tokens) {
-  const words = []; let cur = '', st = -1, en = -1, prev = 0;
+  const words = []; let cur = '', st = -1, en = -1, lc = -1, prev = 0;
   for (let t = 0; t < Tout; t++) {
     let best = 0, bv = -Infinity;
     for (let v = 0; v < V; v++) { const x = lp[t * V + v]; if (x > bv) { bv = x; best = v; } }
     if (best !== prev && best !== 0) {
       const ch = tokens[best];
-      if (ch === '▁') { if (cur) words.push({ w: cur, s: st, e: en }); cur = ''; st = -1; }
-      else { if (!cur) st = t; cur += ch; en = t; }
+      if (ch === '▁') { if (cur) words.push({ w: cur, s: st, e: en, l: lc }); cur = ''; st = -1; }
+      else { if (!cur) st = t; cur += ch; en = t; lc = t; }
     } else if (best === prev && best !== 0 && tokens[best] !== '▁') en = t;
     prev = best;
   }
-  if (cur) words.push({ w: cur, s: st, e: en });
+  if (cur) words.push({ w: cur, s: st, e: en, l: lc });
   return words;
 }

@@ -140,7 +140,7 @@
       // (contoh mad panjang di hujung ayat sebelum ayat seterusnya dibaca tanpa berhenti).
       // Hanya untuk perkataan yang sepadan: perkataan separuh dibaca (mad panjang) tidak dikira salah.
       const stable = i => paused || i < hyp.length - 1;
-      const settled = i => stable(i) || (m.T - 1 - W[i].e) * FRAME >= SR * 0.5;
+      const settled = i => stable(i) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5;
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
