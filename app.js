@@ -22,7 +22,7 @@ const TX={
   notaMode:n=>`${n} nota aktif. App akan tanya ayat sebelum setiap ayat lemah.`,noActive:'Tiada nota aktif lagi. Catat ayat lemah dahulu.',
   modTitle:'Tebuk Hafazan',back:'‹ Kembali',pickMode:'Pilih mod hafazan',start:'Mula',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Muka surat ${a}–${b}`,noAyat:'Tiada ayat dalam pilihan ini',
-  nextAyah:'Ayat seterusnya',prevAyah:'Ayat sebelumnya',hint:'Petunjuk',hintMore:'Petunjuk lagi',qN:n=>'Soalan '+n,contAyah:'Sambung ayat ini',idBoth:'Kenal Pasti Surah &amp; Kedudukan Ayat',endSess:'Tamat sesi',
+  nextAyah:'Ayat seterusnya',prevAyah:'Ayat sebelumnya',hint:'Petunjuk',hintAsk:'Tak ingat? Lihat petunjuk',hintMore:'Petunjuk lagi',qN:n=>'Soalan '+n,contAyah:'Sambung ayat ini',idBoth:'Kenal Pasti Surah &amp; Kedudukan Ayat',endSess:'Tamat sesi',
   surOk:'Masyallah mumtaz. Jawapan anda betul',surNo:'Jawapan anda salah. Teruskan murajaah',surAns:n=>`Jawapannya Surah ${n}`,idSurah:'Kenal Pasti Surah',whichSurah:'Ayat ini daripada surah apa?',idPos:'Kenal Pasti Kedudukan Ayat',checkSurah:'Semak surah',
   top:'Atas',bottom:'Bawah',checkPos:'Semak kedudukan',posTipQ:'Bagaimana aplikasi mengenal pasti jawapan?',posTipA:'Aplikasi melihat perkataan pertama dalam ayat di atas berada pada baris ke berapa.',
   posOk:'Masyallah mumtaz. Jawapan anda betul',posNo:'Jawapan anda salah. Teruskan murajaah',pg:n=>'ms '+n,right:'kanan',left:'kiri',topL:'atas',bottomL:'bawah',mid:'tengah',
@@ -56,7 +56,7 @@ const TX={
   notaMode:n=>`${n} active notes. The app will ask the ayah before each weak ayah.`,noActive:'No active notes yet. Note down your weak ayahs first.',
   modTitle:'Memorization Test',back:'‹ Back',pickMode:'Choose a test mode',start:'Start',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Pages ${a}–${b}`,noAyat:'No ayahs in this selection',
-  nextAyah:'Next ayah',prevAyah:'Previous ayah',hint:'Hint',hintMore:'More hint',qN:n=>'Question '+n,contAyah:'Continue this ayah',idBoth:'Identify Surah &amp; Ayah Position',endSess:'End session',
+  nextAyah:'Next ayah',prevAyah:'Previous ayah',hint:'Hint',hintAsk:'Stuck? Show a hint',hintMore:'More hint',qN:n=>'Question '+n,contAyah:'Continue this ayah',idBoth:'Identify Surah &amp; Ayah Position',endSess:'End session',
   surOk:'Masha Allah, mumtaz! Your answer is correct',surNo:'Your answer is wrong. Keep up your muraja\'ah',surAns:n=>`The answer is Surah ${n}`,idSurah:'Identify the Surah',whichSurah:'Which surah is this ayah from?',idPos:'Identify Ayah Position',checkSurah:'Check surah',
   top:'Top',bottom:'Bottom',checkPos:'Check position',posTipQ:'How does the app check the answer?',posTipA:'The app looks at which line the first word of the ayah above is on.',
   posOk:'Masha Allah, mumtaz! Your answer is correct',posNo:'Your answer is wrong. Keep up your muraja\'ah',pg:n=>'p. '+n,right:'right',left:'left',topL:'top',bottomL:'bottom',mid:'middle',
@@ -390,9 +390,9 @@ R.soalan=()=>{
   const before=S.before&&gi>0?`<div class="extra"><small>${t('prevAyah')}</small><div class="quran">${ayText(gi-1)}</div></div>`:'';
   V.innerHTML=`<div class="qhead"><div><span class="eyebrow">${esc(label(S.cfg))}</span><h1>${t('qN',S.n)}</h1></div>${scoreHTML()}</div>
   ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${hint}${after}
-  <div class="qtools" style="margin-bottom:0"><button class="btn ghost small" id="hint"${!hn||hk>=hn||S.after?' disabled':''}>${hk?t('hintMore'):t('hint')}</button></div>
   <div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>
-  <div style="display:grid;gap:4px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
+  <button class="hintbtn" id="hint"${!hn||hk>=hn||S.after?' disabled':''}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>${hk?t('hintMore'):t('hintAsk')}</button>
+  <div style="display:grid;gap:4px;margin-top:28px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
   document.getElementById('af').onclick=()=>{S.after++;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
   document.getElementById('bf').onclick=()=>{S.before=true;R.soalan()};
   document.getElementById('hint').onclick=()=>{S.hint=(S.hint||0)+1;R.soalan();V.querySelector('.extra.hint')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
