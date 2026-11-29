@@ -149,11 +149,11 @@
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         if (paused || key === pendKey) {
-          // Sebelum menanda salah, dengar semula dengan konteks 2.5 s lebih panjang: potongan tetingkap
+          // Sebelum menanda salah, dengar semula dengan konteks 6 s lebih panjang: potongan tetingkap
           // kadang merosakkan bunyi awal perkataan (contoh فطور didengar سطور).
           if (!(s.err && s.err.pos === r.err.pos)) {
             s.busy = true;
-            const wf = Math.max(0, from - SR * 2.5), m2 = await transcribe(buf.slice(wf, end));
+            const wf = Math.max(0, from - SR * 6), m2 = await transcribe(buf.slice(wf, end));
             s.busy = false;
             if (from !== segStart) return;
             if (m2.type !== 'error') {
@@ -180,8 +180,12 @@
       // Sahkan perkataan stabil yang sepadan, kemudian potong tetingkap selepas perkataan itu.
       // Tetingkap baru bermula pada perkataan terakhir yang disahkan, supaya model masih dengar
       // permulaan perkataan seterusnya dengan sempurna (memotong tepat di hujung perkataan merosakkan bunyi).
+      // Model perlukan konteks: simpan sekurang-kurangnya 3 s audio dalam tetingkap (beberapa perkataan
+      // yang sudah disahkan), kerana tetingkap pendek membuat model tersalah dengar.
       let last = null, prev = null;
-      for (const x of r.matched) if (settled(x.i)) { prev = last; last = x; }
+      const ok = r.matched.filter(x => settled(x.i));
+      if (ok.length) last = ok[ok.length - 1];
+      for (let k = ok.length - 2; k >= 0; k--) if (end - cutAt(ok[k].i) >= SR * 3) { prev = ok[k]; break; }
       if (last) {
         if (last.j + 1 > s.conf) s.conf = last.j + 1;
         if (s.err && s.conf > s.err.pos) s.err = null;
