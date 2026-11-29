@@ -130,15 +130,7 @@
       let r = M.align(hyp, exp, s.base);
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
-      if (s.base < s.conf && (r.err ? r.err.pos < s.conf || r.err.hi === 0 : false)) {
-        const score = x => x.err ? x.err.pos : 1e4 + x.j;
-        for (let b = s.base; b <= s.conf; b++) for (let d = 0; d <= 2 && d < hyp.length; d++) {
-          if (b === s.base && !d) continue;
-          const t = M.align(hyp.slice(d), exp, b), sh = x => ({ ...x, i: x.i + d });
-          const c = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + d } };
-          if (score(c) > score(r)) r = c;
-        }
-      }
+      if (s.base < s.conf && (r.err ? r.err.pos < s.conf || r.err.hi === 0 : false)) r = best(hyp, s.base, s.conf, 2, r);
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
@@ -155,6 +147,24 @@
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         if (paused || key === pendKey) {
+          // Sebelum menanda salah, dengar semula dengan konteks 2.5 s lebih panjang: potongan tetingkap
+          // kadang merosakkan bunyi awal perkataan (contoh فطور didengar سطور).
+          if (!(s.err && s.err.pos === r.err.pos)) {
+            s.busy = true;
+            const wf = Math.max(0, from - SR * 2.5), m2 = await transcribe(buf.slice(wf, end));
+            s.busy = false;
+            if (from !== segStart) return;
+            if (m2.type !== 'error') {
+              const h2 = strip(m2.words || []).map(w => w.w);
+              const r2 = best(h2, Math.max(0, s.conf - 6), s.conf, 4, null);
+              if (r2 && r2.matched.some(x => x.j === r.err.pos)) {      // perkataan itu sebenarnya betul
+                for (const x of r2.matched) if ((paused || x.i < h2.length - 1) && x.j + 1 > s.conf) s.conf = x.j + 1;
+                if (s.err && s.conf > s.err.pos) s.err = null;
+                if (paused && !r2.err) { segStart = end; s.base = s.conf; }
+                pendKey = ''; update(); fin = false; return;
+              }
+            }
+          }
           s.conf = Math.max(s.conf, r.err.pos);
           if (!s.err || s.err.pos !== r.err.pos) s.mistakes++; // satu kesalahan sekali sahaja bagi setiap perkataan
           s.err = { pos: r.err.pos, heard: r.err.heard, at: Date.now() };
@@ -177,6 +187,17 @@
       update();
       // Mikrofon dimatikan semasa AI sedang memproses: semak baki audio terakhir.
       if (fin && !s.running) { fin = false; if (len > segStart && speechAt >= segStart) pass(len, true); }
+    }
+
+    // Jajaran terbaik bagi beberapa titik mula (b = lo..hi) dan buang d perkataan pertama yang terpotong.
+    function best(hyp, lo, hi, dmax, r) {
+      const score = x => !x ? -1 : x.err ? x.err.pos : 1e4 + x.j;
+      for (let b = lo; b <= hi; b++) for (let d = 0; d <= dmax && d < Math.max(1, hyp.length); d++) {
+        const t = M.align(hyp.slice(d), exp, b), sh = x => ({ ...x, i: x.i + d });
+        const c = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + d } };
+        if (score(c) > score(r)) r = c;
+      }
+      return r;
     }
 
     // Buang isti'azah / basmalah di awal bacaan (contoh bila ayat seterusnya ialah awal surah).
