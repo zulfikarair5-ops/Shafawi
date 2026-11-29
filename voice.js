@@ -129,10 +129,13 @@
       const hyp = W.map(w => w.w);
       let r = M.align(hyp, exp, s.base);
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
-      // terdengar lain kerana dipotong, jangan kira sebagai salah: semak semula tanpanya.
-      if (r.err && r.err.pos < s.conf && hyp.length > 1) {
-        const r2 = M.align(hyp.slice(1), exp, s.base + 1), sh = x => ({ ...x, i: x.i + 1 });
-        r = { ...r2, matched: r2.matched.map(sh), err: r2.err && { ...r2.err, hi: r2.err.hi + 1 } };
+      // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
+      if (s.base < s.conf && (r.err ? r.err.pos < s.conf || r.err.hi === 0 : false)) {
+        const sh = x => ({ ...x, i: x.i + 1 }), score = x => x.err ? x.err.pos : 1e4 + x.j;
+        const ra = M.align(hyp, exp, s.base + 1);
+        let rb = null;
+        if (hyp.length > 1) { const t = M.align(hyp.slice(1), exp, s.base + 1); rb = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + 1 } }; }
+        for (const c of [ra, rb]) if (c && score(c) > score(r)) r = c;
       }
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
