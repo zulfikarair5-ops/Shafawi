@@ -165,6 +165,8 @@
                 if (paused && !r2.err) { segStart = end; s.base = s.conf; }
                 pendKey = ''; update(); fin = false; return;
               }
+              // Konteks panjang tidak mendengar perkataan salah yang sama: belum pasti, tunggu.
+              if (!(r2 && r2.err && r2.err.pos === r.err.pos)) { pendKey = ''; fin = false; return; }
             }
           }
           s.conf = Math.max(s.conf, r.err.pos);
