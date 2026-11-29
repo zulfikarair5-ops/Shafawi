@@ -475,7 +475,7 @@ function vdraw(SV){
   const rd=vp.querySelector('.vread');rd.scrollTop=rd.scrollHeight}
 async function vmic(SV){
   if(S.vs&&S.vs.running){S.vs.stop();return}
-  if(!S.vs){S.vs=SV.Session(S.vx.exp,{lead:(()=>{const [a,b]=rng(S.gi);return Q.w.slice(a,b+1)})(),onUpdate:()=>vdraw(SV),onError:m=>toast(t('vAIerr')+m)})}
+  if(!S.vs){S.vs=SV.Session(S.vx.exp,{onUpdate:()=>vdraw(SV),onError:m=>toast(t('vAIerr')+m)})}
   try{await S.vs.start()}catch(e){S.vs.stop();toast(e&&e.name==='NotAllowedError'?t('vMicDeny'):t('vMicFail'))}}
 
 // Kenal pasti surah: 4 pilihan, 3 daripadanya surah berdekatan supaya mengelirukan.

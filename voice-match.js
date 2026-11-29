@@ -6,6 +6,7 @@
   // Rangka perkataan: tanpa baris, alif dan hamzah, supaya ejaan Uthmani dan imla'i sama.
   function skel(w) {
     return String(w)
+      .replace(/\u0648\u0670/g, '')               // وٰ dibaca alif: ٱلصَّلَوٰةَ = الصلاة
       .replace(/\u06E7/g, '\u064A')                // ya kecil di tengah: إِبۡرَٰهِـۧمَ = إبراهيم
       .replace(/\u06E6/g, '')                      // ya silah (بِهِۦ) tidak ditulis dalam imla'i
       .replace(/\u06E8/g, '\u0646')                // nun kecil: نُـۨجِي = ننجي
@@ -76,8 +77,7 @@
       if (j + 1 < exp.length && same(h, exp[j] + exp[j + 1])) { matched.push({ i, j: j + 1 }); i++; j += 2; continue; }
       // Pengguna mengulang beberapa perkataan sebelumnya: terima tanpa ralat.
       let back = -1;
-      // Perkataan seterusnya mesti sepadan juga, kecuali ia perkataan terakhir yang mungkin belum habis dibaca.
-      for (let k = j - 1; k >= Math.max(0, j - 40); k--) if (same(h, exp[k]) && (i + 2 >= hyp.length || same(hyp[i + 1], exp[k + 1]))) { back = k; break; }
+      for (let k = j - 1; k >= Math.max(0, j - 6); k--) if (same(h, exp[k]) && (i + 1 >= hyp.length || same(hyp[i + 1], exp[k + 1]))) { back = k; break; }
       if (back >= 0) { j = back + 1; i++; continue; }
       return { j, matched, err: { pos: j, heard: h, hi: i, last: i === hyp.length - 1 } };
     }

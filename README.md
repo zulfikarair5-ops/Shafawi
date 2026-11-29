@@ -20,7 +20,7 @@ Direka untuk iPhone (Safari), boleh ditambah ke Skrin Utama dan berfungsi tanpa 
 | `styles.css` | Gaya Emerald Noir: mod gelap hijau zamrud + emas, mod cerah putih hangat + taupe + coklat gelap, corak khatam |
 | `app.js` | Semua logik app, tanpa framework |
 | `sw.js` | Service worker untuk mod luar talian |
-| `voice.js`, `voice-match.js`, `asr-worker.js`, `ctc-core.js` | Mod Suara AI: rakaman mikrofon, padanan perkataan Uthmani dengan teks yang didengar, dan model AI dalam Web Worker. Dimuat hanya bila mod suara dipilih |
+| `voice.js`, `voice-match.js`, `asr-worker.js` | Mod Suara AI: rakaman mikrofon, padanan perkataan Uthmani dengan teks yang didengar, dan model AI dalam Web Worker. Dimuat hanya bila mod suara dipilih |
 | `manifest.webmanifest`, `icons/` | Ikon dan tetapan Skrin Utama |
 | `data/quran.json` | Teks Rasm Uthmani + susun atur muka surat, baris, ayat, juzuk |
 | `data/mushaf.json` | Kod glyph setiap baris untuk fon QCF4 (paparan mushaf) |
@@ -51,7 +51,6 @@ Bila mengubah fail app, naikkan `VERSION` dalam `sw.js` supaya telefon ambil ver
 
 ## Mod Suara AI
 
-- Model: [Abdou/quran-asr-small](https://huggingface.co/Abdou/quran-asr-small) (Conformer-CTC, 33 juta parameter, lesen MIT), versi ONNX int8, revisi dikunci dalam `asr-worker.js`. Dijalankan dengan [onnxruntime-web](https://github.com/microsoft/onnxruntime) 1.20.1. Ciri audio (log-mel) dan nyahkod CTC ditulis sendiri dalam `ctc-core.js`.
-- Model ini kecil dan bukan jenis "tulis ayat penuh" seperti Whisper, jadi ia disemak beberapa kali sesaat pada potongan audio pendek. Perkataan muncul hampir serta-merta semasa membaca.
-- Muat turun sekali kira-kira 48 MB (model 36 MB + enjin ONNX 12 MB), disimpan dalam Cache Storage pelayar, kemudian berfungsi tanpa internet. Audio diproses dalam telefon sahaja, tiada pelayan.
+- Model: Whisper base yang dilatih oleh Tarteel untuk bacaan Quran ([tarteel-ai/whisper-base-ar-quran](https://huggingface.co/tarteel-ai/whisper-base-ar-quran), lesen Apache 2.0), versi ONNX 8-bit untuk pelayar ([nael239/tasme3-whisper-base-ar-quran-web](https://huggingface.co/nael239/tasme3-whisper-base-ar-quran-web), revisi dikunci dalam `asr-worker.js`). Dijalankan dengan [transformers.js](https://github.com/huggingface/transformers.js) 3.7.5.
+- Muat turun sekali kira-kira 127 MB (model 105 MB + enjin ONNX 22 MB), disimpan dalam Cache Storage pelayar, kemudian berfungsi tanpa internet. Audio diproses dalam telefon sahaja, tiada pelayan.
 - iOS mungkin memadam data laman web yang lama tidak dibuka. Tambah app ke Skrin Utama supaya model kekal tersimpan.
