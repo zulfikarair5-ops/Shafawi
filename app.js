@@ -384,16 +384,16 @@ R.soalan=()=>{
   if(!S)return go('mod');
   const gi=S.gi,A=Q.as.length;
   let after='';for(let k=1;k<=S.after&&gi+k<A;k++)after+=`<div class="extra"><small>${t('nextAyah')}${S.after>1?' '+k:''}</small><div class="quran">${ayText(gi+k)}</div></div>`;
-  // Petunjuk: setiap tekan dedahkan satu perkataan lagi daripada ayat seterusnya.
-  const hr=gi+1<A?rng(gi+1):null,hn=hr?hr[1]-hr[0]+1:0,hk=Math.min(S.hint||0,hn);
-  const hint=hk&&!S.after?`<div class="extra hint"><small>${t('hint')}</small><div class="quran">${esc(Q.w.slice(hr[0],hr[0]+hk).join(' '))}${hk<hn?' <span class="hdots">…</span>':' <span class="am">۝'+AD(ayNo(gi+1))+'</span>'}</div></div>`:'';
+  // Petunjuk: setiap tekan dedahkan satu perkataan lagi daripada ayat seterusnya yang belum dibuka.
+  const ht=gi+S.after+1,hr=ht<A?rng(ht):null,hn=hr?hr[1]-hr[0]+1:0,hk=Math.min(S.hint||0,hn);
+  const hint=hk?`<div class="extra hint"><small>${t('hint')}</small><div class="quran">${esc(Q.w.slice(hr[0],hr[0]+hk).join(' '))}${hk<hn?' <span class="hdots">…</span>':' <span class="am">۝'+AD(ayNo(ht))+'</span>'}</div></div>`:'';
   const before=S.before&&gi>0?`<div class="extra"><small>${t('prevAyah')}</small><div class="quran">${ayText(gi-1)}</div></div>`:'';
   V.innerHTML=`<div class="qhead"><div><span class="eyebrow">${esc(label(S.cfg))}</span><h1>${t('qN',S.n)}</h1></div>${scoreHTML()}</div>
-  ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${hint}${after}
+  ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${after}${hint}
   <div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>
-  <button class="hintbtn" id="hint"${!hn||hk>=hn||S.after?' disabled':''}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>${hk?t('hintMore'):t('hintAsk')}</button>
+  <button class="hintbtn" id="hint"${!hn||hk>=hn?' disabled':''}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>${hk?t('hintMore'):t('hintAsk')}</button>
   <div style="display:grid;gap:4px;margin-top:28px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
-  document.getElementById('af').onclick=()=>{S.after++;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  document.getElementById('af').onclick=()=>{S.after++;S.hint=0;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
   document.getElementById('bf').onclick=()=>{S.before=true;R.soalan()};
   document.getElementById('hint').onclick=()=>{S.hint=(S.hint||0)+1;R.soalan();V.querySelector('.extra.hint')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
   document.getElementById('tamat').onclick=tamat};
