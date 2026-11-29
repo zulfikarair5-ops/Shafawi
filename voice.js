@@ -123,7 +123,14 @@
       s.lastMs = m.ms;
       let W = strip(m.words || []);
       const hyp = W.map(w => w.w);
-      const r = M.align(hyp, exp, s.base);
+      let r = M.align(hyp, exp, s.base);
+      // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
+      // terdengar lain kerana dipotong, jangan kira sebagai salah: semak semula tanpanya.
+      if (r.err && r.err.pos < s.conf && hyp.length > 1) {
+        const r2 = M.align(hyp.slice(1), exp, s.base + 1), sh = x => ({ ...x, i: x.i + 1 });
+        r = { ...r2, matched: r2.matched.map(sh), err: r2.err && { ...r2.err, hi: r2.err.hi + 1 } };
+      }
+      if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       const stable = i => paused || i < hyp.length - 1;
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
@@ -131,22 +138,24 @@
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         if (paused || key === pendKey) {
           s.conf = Math.max(s.conf, r.err.pos);
+          if (!s.err || s.err.pos !== r.err.pos) s.mistakes++; // satu kesalahan sekali sahaja bagi setiap perkataan
           s.err = { pos: r.err.pos, heard: r.err.heard, at: Date.now() };
-          s.mistakes++;
           s.base = r.err.pos; segStart = Math.min(end, cutAt(r.err.hi)); pendKey = '';
           update(); fin = false; return;
         }
         pendKey = key;
       } else if (!r.err) pendKey = '';
       // Sahkan perkataan stabil yang sepadan, kemudian potong tetingkap selepas perkataan itu.
-      let last = null;
-      for (const x of r.matched) if (stable(x.i)) last = x;
+      // Tetingkap baru bermula pada perkataan terakhir yang disahkan, supaya model masih dengar
+      // permulaan perkataan seterusnya dengan sempurna (memotong tepat di hujung perkataan merosakkan bunyi).
+      let last = null, prev = null;
+      for (const x of r.matched) if (stable(x.i)) { prev = last; last = x; }
       if (last) {
         if (last.j + 1 > s.conf) s.conf = last.j + 1;
-        s.base = last.j + 1;
-        segStart = paused && !r.err ? end : Math.min(end, cutAt(last.i));
         if (s.err && s.conf > s.err.pos) s.err = null;
-      } else if (paused && !r.err) segStart = end;
+        if (paused && !r.err) { segStart = end; s.base = last.j + 1; }
+        else if (prev) { segStart = Math.min(end, cutAt(prev.i)); s.base = prev.j + 1; }
+      } else if (paused && !r.err) { segStart = end; s.base = s.conf; }
       update();
       // Mikrofon dimatikan semasa AI sedang memproses: semak baki audio terakhir.
       if (fin && !s.running) { fin = false; if (len > segStart && speechAt >= segStart) pass(len, true); }
