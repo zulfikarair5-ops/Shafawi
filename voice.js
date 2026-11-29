@@ -43,7 +43,7 @@
     const s = { conf: 0, base: 0, err: null, mistakes: 0, running: false, busy: false, lastMs: 0 };
     let ctx, src, proc, stream, timer;
     let buf = new Float32Array(SR * 120), len = 0;
-    let fin = false, segStart = 0, lastPass = 0, pendKey = '', pendAt = 0, speechAt = -1, noise = 0.004, ratio = 1, tail = null;
+    let fin = false, segStart = 0, lastPass = 0, pendKey = '', pendAt = 0, capped = false, speechAt = -1, noise = 0.004, ratio = 1, tail = null;
     const FR = 480; let frAcc = 0, frN = 0; // VAD setiap 30ms
     const update = () => opts.onUpdate && opts.onUpdate(s);
 
@@ -73,7 +73,7 @@
       // Mula (atau sambung) rakaman. AudioContext dicipta segera dalam ketikan supaya iOS benarkan audio.
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const resumed = ctx.resume();
-      len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; frAcc = 0; frN = 0; fin = false;
+      len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; capped = false; frAcc = 0; frN = 0; fin = false;
       s.base = s.err ? s.err.pos : s.conf;
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       await resumed;
@@ -99,7 +99,7 @@
     // Pengguna tekan "AI salah dengar": terima perkataan yang ditanda sebagai betul.
     function accept() {
       if (!s.err) return;
-      s.conf = s.base = s.err.pos + 1; s.err = null; s.mistakes = Math.max(0, s.mistakes - 1); pendKey = ''; segStart = len;
+      s.conf = s.base = s.err.pos + 1; s.err = null; s.mistakes = Math.max(0, s.mistakes - 1); pendKey = ''; segStart = len; capped = false;
       update();
     }
 
@@ -111,7 +111,7 @@
       if (end - segStart < SR * 0.3) return;
       if (paused && lastPass > speechAt && end - lastPass < SR * 2) return; // sudah disemak selepas berhenti (semak semula setiap 2 s untuk berjaga-jaga)
       if (!paused && end - lastPass < SR * 0.2) return;
-      if (end - segStart > SR * 14) segStart = end - SR * 14; // jangan biar tetingkap terlalu panjang
+      if (end - segStart > SR * 14) { segStart = end - SR * 14; capped = true; } // jangan biar tetingkap terlalu panjang (titik mula tidak lagi diketahui)
       pass(end, paused);
     }
 
@@ -133,7 +133,7 @@
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
       // Juga bila perkataan pertama tetingkap herot kerana dipotong di tengah (contoh عند الله -> تالله).
-      if (r.err && (r.err.pos < s.conf || r.err.hi === 0 || (from > 0 && W[r.err.hi].s * FRAME < SR))) r = best(hyp, s.base, Math.max(s.base, s.conf), 2, r);
+      if (r.err && (capped || r.err.pos < s.conf || r.err.hi === 0 || (from > 0 && W[r.err.hi].s * FRAME < SR))) r = best(hyp, s.base, Math.max(s.base, s.conf) + (capped ? 15 : 0), 2, r);
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
@@ -150,6 +150,7 @@
       // Perkataan salah mesti jauh sekurang-kurangnya 1.2 s dari hujung audio: 1-2 perkataan terakhir
       // dalam tetingkap selalu didengar herot kerana bunyinya belum habis (contoh في الارض -> فيالود, atau mad panjang وَإِنَّمَآ -> وان).
       const firm = i => paused || (i < hyp.length - 1 && (m.T - 1 - W[i].e) * FRAME >= SR * 1.2);
+      let unsure = false;
       if (r.err && firm(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         // Kesalahan mesti kekal sama selama 2 s audio baru (mad panjang seperti وَإِنَّمَآ didengar
@@ -168,18 +169,21 @@
               if (r2 && r2.matched.some(x => x.j === r.err.pos)) {      // perkataan itu sebenarnya betul
                 for (const x of r2.matched) if ((paused || x.i < h2.length - 1) && x.j + 1 > s.conf) s.conf = x.j + 1;
                 if (s.err && s.conf > s.err.pos) s.err = null;
-                if (paused && !r2.err) { segStart = end; s.base = s.conf; }
+                if (paused && !r2.err) { segStart = end; s.base = s.conf; capped = false; }
                 pendKey = ''; update(); fin = false; return;
               }
-              // Konteks panjang tidak mendengar perkataan salah yang sama: belum pasti, tunggu.
-              if (!(r2 && r2.err && r2.err.pos === r.err.pos)) { fin = false; return; }
+              // Konteks panjang tidak mendengar perkataan salah yang sama: belum pasti, tunggu
+              // (tetapi masih sahkan perkataan betul sebelum itu di bawah).
+              if (!(r2 && r2.err && r2.err.pos === r.err.pos)) unsure = true;
             }
           }
+          if (!unsure) {
           s.conf = Math.max(s.conf, r.err.pos);
           if (!s.err || s.err.pos !== r.err.pos) s.mistakes++; // satu kesalahan sekali sahaja bagi setiap perkataan
           s.err = { pos: r.err.pos, heard: r.err.heard, at: Date.now() };
-          s.base = r.err.pos; segStart = Math.min(end, cutAt(r.err.hi)); pendKey = '';
+          s.base = r.err.pos; segStart = Math.min(end, cutAt(r.err.hi)); pendKey = ''; capped = false;
           update(); fin = false; return;
+          }
         }
         if (key !== pendKey) { pendKey = key; pendAt = end; }
       } else if (!r.err) pendKey = '';
@@ -195,9 +199,9 @@
       if (last) {
         if (last.j + 1 > s.conf) s.conf = last.j + 1;
         if (s.err && s.conf > s.err.pos) s.err = null;
-        if (paused && !r.err) { segStart = end; s.base = last.j + 1; }
-        else if (prev) { segStart = Math.min(end, cutAt(prev.i)); s.base = prev.j + 1; }
-      } else if (paused && !r.err) { segStart = end; s.base = s.conf; }
+        if (paused && !r.err) { segStart = end; s.base = last.j + 1; capped = false; }
+        else if (prev) { segStart = Math.min(end, cutAt(prev.i)); s.base = prev.j + 1; capped = false; }
+      } else if (paused && !r.err) { segStart = end; s.base = s.conf; capped = false; }
       update();
       // Mikrofon dimatikan semasa AI sedang memproses: semak baki audio terakhir.
       if (fin && !s.running) { fin = false; if (len > segStart && speechAt >= segStart) pass(len, true); }
@@ -205,7 +209,7 @@
 
     // Jajaran terbaik bagi beberapa titik mula (b = lo..hi) dan buang d perkataan pertama yang terpotong.
     function best(hyp, lo, hi, dmax, r) {
-      const score = x => !x ? -1 : x.err ? x.err.pos : 1e4 + x.j;
+      const score = x => !x ? -1 : x.matched.length * 2 + (x.err ? 0 : 1); // paling banyak perkataan sepadan
       for (let b = lo; b <= hi; b++) for (let d = 0; d <= dmax && d < Math.max(1, hyp.length); d++) {
         const t = M.align(hyp.slice(d), exp, b), sh = x => ({ ...x, i: x.i + d });
         const c = { ...t, matched: t.matched.map(sh), err: t.err && { ...t.err, hi: t.err.hi + d } };
@@ -234,7 +238,7 @@
     }
 
     // Untuk ujian: suap audio 16 kHz terus tanpa mikrofon.
-    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 100); };
+    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; capped = false; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 100); };
     s.feed = x => { if (s.running) push(x); };
     s.start = start; s.stop = stop; s.accept = accept;
     return s;
