@@ -22,6 +22,12 @@ const TX={
   notaMode:n=>`${n} nota aktif. App akan tanya ayat sebelum setiap ayat lemah.`,noActive:'Tiada nota aktif lagi. Catat ayat lemah dahulu.',
   modTitle:'Tebuk Hafazan',back:'‹ Kembali',pickMode:'Pilih mod hafazan',start:'Mula',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Muka surat ${a}–${b}`,noAyat:'Tiada ayat dalam pilihan ini',
+  vManual:'Manual',vVoice:'Suara AI',vAria:'Cara semak ayat seterusnya',vPrep:'Menyediakan semakan suara…',vLibErr:'Fail semakan suara gagal dimuatkan. Semak sambungan internet dan cuba lagi.',
+  vTitle:'Semak bacaan dengan suara',vIntro:'Baca ayat seterusnya. Perkataan yang betul akan muncul satu demi satu, dan perkataan yang salah akan ditanda.',vDl:n=>`Muat turun model AI (${n} MB)`,vDlNote:'Sekali sahaja. Guna Wi-Fi. Selepas itu berfungsi tanpa internet. Suara anda diproses dalam telefon ini sahaja dan tidak dihantar ke mana-mana.',
+  vDling:'Memuat turun model AI…',vReady:'Menyediakan model AI…',vSoon:'Sekejap sahaja',vErrT:'Model AI tidak dapat dimuatkan',vRetry:'Cuba lagi',
+  vStErr:'Salah sambung. Baca semula dari perkataan yang ditanda.',vListen:'Mendengar…',vListen0:'Mendengar… mula baca ayat seterusnya',vPaused:'Dijeda. Tekan mikrofon untuk sambung.',vTap:'Tekan mikrofon, kemudian baca ayat seterusnya.',
+  vPh:'ayat seterusnya',vAyat:n=>n+' ayat',vHelp:'Bantu',vStop:'Berhenti',vGo:'Mula baca',vMisheard:'AI salah dengar',vWrongN:n=>'Salah '+n,vWrong:'Salah',vAIerr:'Ralat AI: ',vMicDeny:'Benarkan akses mikrofon dalam Tetapan Safari',vMicFail:'Mikrofon tidak dapat dibuka',
+  
   nextAyah:'Ayat seterusnya',prevAyah:'Ayat sebelumnya',qN:n=>'Soalan '+n,contAyah:'Sambung ayat ini',idBoth:'Kenal Pasti Surah &amp; Kedudukan Ayat',endSess:'Tamat sesi',
   surOk:'Masyallah mumtaz. Jawapan anda betul',surNo:'Jawapan anda salah. Teruskan murajaah',surAns:n=>`Jawapannya Surah ${n}`,idSurah:'Kenal Pasti Surah',whichSurah:'Ayat ini daripada surah apa?',idPos:'Kenal Pasti Kedudukan Ayat',checkSurah:'Semak surah',
   top:'Atas',bottom:'Bawah',checkPos:'Semak kedudukan',posTipQ:'Bagaimana aplikasi mengenal pasti jawapan?',posTipA:'Aplikasi melihat perkataan pertama dalam ayat di atas berada pada baris ke berapa.',
@@ -56,6 +62,12 @@ const TX={
   notaMode:n=>`${n} active notes. The app will ask the ayah before each weak ayah.`,noActive:'No active notes yet. Note down your weak ayahs first.',
   modTitle:'Memorization Test',back:'‹ Back',pickMode:'Choose a test mode',start:'Start',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Pages ${a}–${b}`,noAyat:'No ayahs in this selection',
+  vManual:'Manual',vVoice:'AI voice',vAria:'How to check the next ayah',vPrep:'Preparing voice check…',vLibErr:'Voice check files failed to load. Check your internet connection and try again.',
+  vTitle:'Check your recitation by voice',vIntro:'Recite the next ayah. Correct words appear one by one, and wrong words are marked.',vDl:n=>`Download AI model (${n} MB)`,vDlNote:'Only once. Use Wi-Fi. Works offline afterwards. Your voice is processed on this phone only and never sent anywhere.',
+  vDling:'Downloading AI model…',vReady:'Preparing AI model…',vSoon:'Just a moment',vErrT:'The AI model could not be loaded',vRetry:'Try again',
+  vStErr:'Wrong continuation. Recite again from the marked word.',vListen:'Listening…',vListen0:'Listening… start reciting the next ayah',vPaused:'Paused. Tap the microphone to continue.',vTap:'Tap the microphone, then recite the next ayah.',
+  vPh:'next ayah',vAyat:n=>n+(n>1?' ayahs':' ayah'),vHelp:'Hint',vStop:'Stop',vGo:'Start reciting',vMisheard:'AI misheard',vWrongN:n=>n+' wrong',vWrong:'Wrong',vAIerr:'AI error: ',vMicDeny:'Allow microphone access in Safari Settings',vMicFail:'Could not open the microphone',
+  
   nextAyah:'Next ayah',prevAyah:'Previous ayah',qN:n=>'Question '+n,contAyah:'Continue this ayah',idBoth:'Identify Surah &amp; Ayah Position',endSess:'End session',
   surOk:'Masha Allah, mumtaz! Your answer is correct',surNo:'Your answer is wrong. Keep up your muraja\'ah',surAns:n=>`The answer is Surah ${n}`,idSurah:'Identify the Surah',whichSurah:'Which surah is this ayah from?',idPos:'Identify Ayah Position',checkSurah:'Check surah',
   top:'Top',bottom:'Bottom',checkPos:'Check position',posTipQ:'How does the app check the answer?',posTipA:'The app looks at which line the first word of the ayah above is on.',
@@ -112,6 +124,9 @@ const IC={
  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.6-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6-.1-8 1.5zM12 7v12"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ mic:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0013 0M12 17.5V21"/></svg>',
+ stop:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="7" y="7" width="10" height="10" rx="2.5"/></svg>',
+ hand:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 013 0V11m0-1.5v-5a1.5 1.5 0 013 0V11m0-3a1.5 1.5 0 013 0v6a7 7 0 01-7 7h-.5a6 6 0 01-5-2.7L4.6 15a1.6 1.6 0 012.6-1.9L9 15V8.5a1.5 1.5 0 013 0"/></svg>',
  no:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M7 7l10 10M17 7L7 17"/></svg>'};
 
 /* ---------- theme ---------- */
@@ -377,22 +392,91 @@ function pool(){
 function label(c=sel){const M_=t('modes'),sk=c.skop?' · '+t('juzN',c.skop):'';return {rawak:M_.rawak[0],juz:t('juzN',c.juz),surah:t('lblSurah',sName(c.surah)),julat:t('lblPages',c.from,c.to),maqra:M_.maqra[0]+sk,awalsurah:M_.awalsurah[0]+sk,nota:M_.nota[0]}[c.mode]}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(){const p=pool();if(!p.length){toast(t('noAyat'));return}S={pool:p,bag:shuffle(p.slice()),n:0,cfg:{...sel},sc:{n:0,s:0,p:0,pts:0,wrong:[]}};next()}
-function next(){if(!S.bag.length)S.bag=shuffle(S.pool.slice());S.gi=S.bag.pop();S.n++;S.after=0;S.before=false;S.pick=null;S.view=null;S.sur=null;S.jfx=false;S.got=null;go('soalan')}
+function next(){stopVoice();S.vs=null;S.vx=null;if(!S.bag.length)S.bag=shuffle(S.pool.slice());S.gi=S.bag.pop();S.n++;S.after=0;S.before=false;S.pick=null;S.view=null;S.sur=null;S.jfx=false;S.got=null;go('soalan')}
 const corners='<i class="corner" style="top:-7px;left:50%;margin-left:-7px"></i><i class="corner" style="bottom:-7px;left:50%;margin-left:-7px"></i>';
 
 R.soalan=()=>{
   if(!S)return go('mod');
-  const gi=S.gi,A=Q.as.length;
-  let after='';for(let k=1;k<=S.after&&gi+k<A;k++)after+=`<div class="extra"><small>${t('nextAyah')}${S.after>1?' '+k:''}</small><div class="quran">${ayText(gi+k)}</div></div>`;
+  const gi=S.gi,A=Q.as.length,voice=semak==='suara'&&gi+1<A;
+  let after='';if(!voice)for(let k=1;k<=S.after&&gi+k<A;k++)after+=`<div class="extra"><small>${t('nextAyah')}${S.after>1?' '+k:''}</small><div class="quran">${ayText(gi+k)}</div></div>`;
   const before=S.before&&gi>0?`<div class="extra"><small>${t('prevAyah')}</small><div class="quran">${ayText(gi-1)}</div></div>`:'';
+  const seg=`<div class="seg seg2" role="group" aria-label="${t('vAria')}"><button data-semak="manual" aria-pressed="${!voice}">${IC.hand}${t('vManual')}</button><button data-semak="suara" aria-pressed="${voice}">${IC.mic}${t('vVoice')}</button></div>`;
+  const tools=voice
+    ?`<div class="vpanel" id="vp" aria-live="polite"></div><div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button></div>`
+    :`<div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>`;
   V.innerHTML=`<div class="qhead"><div><span class="eyebrow">${esc(label(S.cfg))}</span><h1>${t('qN',S.n)}</h1></div>${scoreHTML()}</div>
   ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${after}
-  <div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>
+  ${gi+1<A?seg:''}${tools}
   <div style="display:grid;gap:4px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
-  document.getElementById('af').onclick=()=>{S.after++;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  const af=document.getElementById('af');
+  af&&(af.onclick=()=>{S.after++;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})});
   document.getElementById('bf').onclick=()=>{S.before=true;R.soalan()};
-  document.getElementById('tamat').onclick=tamat};
-function tamat(){finish()}
+  V.querySelectorAll('[data-semak]').forEach(b=>b.onclick=()=>{if(semak===b.dataset.semak)return;semak=b.dataset.semak;store.set('semak',semak);if(semak==='manual')stopVoice();R.soalan()});
+  document.getElementById('tamat').onclick=tamat;
+  if(voice)vpanel()};
+function tamat(){stopVoice();finish()}
+
+/* ---------- semakan suara (Suara AI) ---------- */
+// Fail AI hanya dimuatkan bila mod suara dipilih, supaya app kekal ringan.
+let semak=store.get('semak','manual'),voiceLib=null;
+function loadVoice(){
+  if(!voiceLib)voiceLib=['voice-match.js','voice.js'].reduce((p,src)=>p.then(()=>new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{voiceLib=null;no(new Error(src))};document.head.appendChild(sc)})),Promise.resolve());
+  return voiceLib}
+function stopVoice(){if(S&&S.vs){S.vs.stop();}}
+// Perkataan dijangka: ayat seterusnya hingga 10 ayat selepasnya (bacaan boleh diteruskan).
+function voiceExp(gi){const A=Q.as.length,exp=[],ends=[];for(let k=gi+1;k<Math.min(A,gi+11);k++){const [a,b]=rng(k);for(let w=a;w<=b;w++)exp.push(Q.w[w]);ends.push(exp.length)}return {exp,ends}}
+async function vpanel(){
+  const vp=document.getElementById('vp');if(!vp)return;
+  vp.innerHTML=`<div class="vload">${t('vPrep')}</div>`;
+  try{await loadVoice()}catch(e){vp.innerHTML=`<div class="vmsg">${t('vLibErr')}</div>`;return}
+  const SV=window.ShafawiVoice;
+  if(!S.vx){const x=voiceExp(S.gi);S.vx={...x,hint:-1,helps:0}}
+  const draw=()=>{if(document.getElementById('vp'))vdraw(SV)};
+  SV.eng.subs.clear();SV.eng.subs.add(draw);
+  if(SV.eng.state==='idle'&&(store.get('asr',0)||await SV.cached()))SV.load();
+  draw()}
+const MB=n=>Math.round(n/1e6);
+function vdraw(SV){
+  const vp=document.getElementById('vp');if(!vp||!S)return;const e=SV.eng,x=S.vx,vs=S.vs;
+  if(e.state==='idle'){
+    vp.innerHTML=`<div class="vintro"><i class="vic">${IC.mic}</i><b>${t('vTitle')}</b><p>${t('vIntro')}</p>
+    <button class="btn" id="vdl">${t('vDl',SV.sizeMB)}</button><small>${t('vDlNote')}</small></div>`;
+    document.getElementById('vdl').onclick=()=>SV.load();return}
+  if(e.state==='loading'){
+    const pc=e.total?Math.min(100,Math.round(e.loaded/e.total*100)):0;
+    vp.innerHTML=`<div class="vintro"><b>${e.total&&pc<100?t('vDling'):t('vReady')}</b>
+    <div class="vbar"><i style="width:${e.total?pc:8}%"></i></div><small>${e.total&&pc<100?`${MB(e.loaded)} / ${MB(e.total)} MB · ${pc}%`:t('vSoon')}</small></div>`;return}
+  if(e.state==='error'){
+    vp.innerHTML=`<div class="vintro"><b>${t('vErrT')}</b><p>${esc(e.err||'')}</p><button class="btn" id="vdl">${t('vRetry')}</button></div>`;
+    document.getElementById('vdl').onclick=()=>SV.load();return}
+  // Sedia: papar bacaan
+  const conf=vs?vs.conf:0,err=vs&&vs.err,run=!!(vs&&vs.running);
+  let html='',ay=0;
+  const sh=x.shown||0;
+  for(let w=0;w<conf;w++){const o=w<sh?' o':'';html+=`<span class="vw${o}">${esc(x.exp[w])}</span> `;if(x.ends.includes(w+1)){ay++;html+=`<span class="am vw${o}">۝${AD(ayNo(S.gi+ay))}</span> `}}
+  if(err)html+=`<span class="vw bad${x.badAt===err.at?' o':''}" title="${t('vWrong')}">${esc(err.heard)}</span> `;
+  const hp=err?err.pos:conf;
+  if(x.hint===hp&&hp<x.exp.length)html+=`<span class="vw hint">${esc(x.exp[hp])}</span> `;
+  if(run)html+='<span class="vdots" aria-hidden="true"><i></i><i></i><i></i></span>';
+  const done=x.ends.filter(n=>n<=conf).length;
+  const st=err?t('vStErr')
+    :run?(vs.busy||conf?t('vListen'):t('vListen0'))
+    :conf?t('vPaused'):t('vTap');
+  vp.innerHTML=`<div class="vread quran${conf||err||run?'':' empty'}">${html||`<span class="vph">${t('vPh')}</span>`}</div>
+  <div class="vrow"><span class="vst${err?' bad':''}">${st}</span>${done?`<span class="vok">${IC.ok}${t('vAyat',done)}</span>`:''}</div>
+  <div class="vctl"><button class="link small" id="vhelp"${hp>=x.exp.length?' disabled':''}>${t('vHelp')}</button>
+  <button class="mic" id="vmic" aria-pressed="${run}" aria-label="${run?t('vStop'):t('vGo')}">${run?IC.stop:IC.mic}</button>
+  ${err?`<button class="link small" id="vacc">${t('vMisheard')}</button>`:`<span class="vcount">${vs&&vs.mistakes?t('vWrongN',vs.mistakes):''}</span>`}</div>`;
+  document.getElementById('vmic').onclick=()=>vmic(SV);
+  document.getElementById('vhelp').onclick=()=>{x.hint=hp;x.helps++;vdraw(SV)};
+  const acc=document.getElementById('vacc');acc&&(acc.onclick=()=>{vs.accept();vdraw(SV)});
+  if(done>S.after)S.after=done;
+  x.shown=conf;x.badAt=err?err.at:0;
+  const rd=vp.querySelector('.vread');rd.scrollTop=rd.scrollHeight}
+async function vmic(SV){
+  if(S.vs&&S.vs.running){S.vs.stop();return}
+  if(!S.vs){S.vs=SV.Session(S.vx.exp,{onUpdate:()=>vdraw(SV),onError:m=>toast(t('vAIerr')+m)})}
+  try{await S.vs.start()}catch(e){S.vs.stop();toast(e&&e.name==='NotAllowedError'?t('vMicDeny'):t('vMicFail'))}}
 
 // Kenal pasti surah: 4 pilihan, 3 daripadanya surah berdekatan supaya mengelirukan.
 function surOpts(s){
@@ -553,7 +637,7 @@ function toast(m){let t=document.querySelector('.toast');if(!t){t=document.creat
 
 /* ---------- routing ---------- */
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}
-function render(){if(!Q)return;const r=(location.hash||'#home').slice(1);(R[r]||R.home)();markTab(R[r]?r:'home');window.scrollTo(0,0)}
+function render(){if(!Q)return;const r=(location.hash||'#home').slice(1);if(r!=='soalan')stopVoice();(R[r]||R.home)();markTab(R[r]?r:'home');window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 document.querySelectorAll('[data-tab-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.tabGo;go(t==='uji'?(S?'soalan':'mod'):t)});
 const TABOF={home:'home',ringkasan:'uji',mod:'uji',soalan:'uji',surah:'uji',teka:'uji',jawapan:'uji',nota:'library',notad:'library',library:'library',pencapaian:'pencapaian'};
