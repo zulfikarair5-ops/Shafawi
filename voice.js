@@ -136,7 +136,9 @@
       }
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
-      const stable = i => paused || i < hyp.length - 1;
+      // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
+      // (contoh mad panjang di hujung ayat sebelum ayat seterusnya dibaca tanpa berhenti).
+      const stable = i => paused || i < hyp.length - 1 || (m.T - 1 - W[i].e) * FRAME >= SR * 0.5;
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
