@@ -132,7 +132,8 @@
       let r = M.align(hyp, exp, s.base);
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
-      if (s.base < s.conf && (r.err ? r.err.pos < s.conf || r.err.hi === 0 : false)) r = best(hyp, s.base, s.conf, 2, r);
+      // Juga bila perkataan pertama tetingkap herot kerana dipotong di tengah (contoh عند الله -> تالله).
+      if (r.err && (r.err.pos < s.conf || r.err.hi === 0)) r = best(hyp, s.base, Math.max(s.base, s.conf), 2, r);
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
