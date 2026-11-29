@@ -146,9 +146,9 @@
       else if (!tail || tail.j !== tm.j) tail = { j: tm.j, at: end };
       const settled = (i, j) => stable(i) || (j != null && M.exact(hyp[i], exp[j])) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5 || (tail && i === tm.i && end - tail.at >= SR * 1.2);
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
-      // Perkataan salah mesti jauh sekurang-kurangnya 0.6 s dari hujung audio: 1-2 perkataan terakhir
-      // dalam tetingkap selalu didengar herot kerana bunyinya belum habis (contoh في الارض -> فيالود).
-      const firm = i => paused || (i < hyp.length - 1 && (m.T - 1 - W[i].e) * FRAME >= SR * 0.6);
+      // Perkataan salah mesti jauh sekurang-kurangnya 1.2 s dari hujung audio: 1-2 perkataan terakhir
+      // dalam tetingkap selalu didengar herot kerana bunyinya belum habis (contoh في الارض -> فيالود, atau mad panjang وَإِنَّمَآ -> وان).
+      const firm = i => paused || (i < hyp.length - 1 && (m.T - 1 - W[i].e) * FRAME >= SR * 1.2);
       if (r.err && firm(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         if (paused || key === pendKey) {
