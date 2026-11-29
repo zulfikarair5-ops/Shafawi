@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Shafawi</title>
-<meta name="description" content="Uji hafazan Quran sendiri: tebuk ayat, kenal pasti kedudukan ayat dalam Mushaf Madinah, dan Catatan Muraja'ah untuk ayat lemah.">
+<script>/* Tetapkan tema sebelum CSS dilukis (warna mod gelap ikut data-mode). */window.__shErr=[];addEventListener('error',function(e){__shErr.push((e.message||'error')+(e.filename?' @'+e.filename.split('/').pop()+':'+e.lineno:''))});addEventListener('unhandledrejection',function(e){__shErr.push('promise: '+(e.reason&&e.reason.message||e.reason))});(function(){var d=matchMedia('(prefers-color-scheme: dark)').matches;try{var o=JSON.parse(localStorage.getItem('thebook.tema'));if(o&&o.s===(d?'dark':'light'))d=o.m==='dark'}catch(e){}document.documentElement.setAttribute('data-mode',d?'dark':'light')})()</script>
+<title>Shafawi: Uji Hafazan Al-Quran, Tebuk Ayat &amp; Muraja'ah</title>
+<meta name="description" content="Shafawi ialah app percuma untuk uji hafazan Al-Quran sendiri: tebuk ayat, teka surah, kenal pasti kedudukan ayat dalam Mushaf Madinah, dan simpan ayat lemah untuk muraja'ah. Boleh guna di telefon tanpa internet.">
+<link rel="canonical" href="https://zulfikarair5-ops.github.io/Shafawi/">
+<meta name="robots" content="index, follow">
+<meta name="google-site-verification" content="nFQZDWkUWIFZ4DjB0v34YyZS4EH7C__wSGjvni5ipeA">
 <meta name="theme-color" content="#f8f6f0" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#0a1712" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -22,6 +26,7 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Shafawi, app uji hafazan Al-Quran">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:description" content="Uji hafazan Al-Quran anda: sambung ayat, kenal pasti surah dan kedudukannya di muka surat.">
 <meta name="twitter:title" content="Shafawi: Say it. Prove it. Keep it.">
 <meta name="twitter:image" content="https://zulfikarair5-ops.github.io/Shafawi/icons/og-banner-cerah.jpg?v=2">
 <link rel="manifest" href="manifest.webmanifest">
@@ -31,19 +36,49 @@
 <link rel="apple-touch-startup-image" media="(device-width: 393px) and (device-height: 852px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1179x2556-gelap.png">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1290x2796.png">
 <link rel="apple-touch-startup-image" media="(device-width: 430px) and (device-height: 932px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1290x2796-gelap.png">
-<link rel="preload" href="icons/icon-512.png" as="image">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: light)" href="icons/splash-640x1136.png">
+<link rel="apple-touch-startup-image" media="(device-width: 320px) and (device-height: 568px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: dark)" href="icons/splash-640x1136-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: light)" href="icons/splash-750x1334.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 667px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: dark)" href="icons/splash-750x1334-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1242x2208.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 736px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1242x2208-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1125x2436.png">
+<link rel="apple-touch-startup-image" media="(device-width: 375px) and (device-height: 812px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1125x2436-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: light)" href="icons/splash-828x1792.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 2) and (prefers-color-scheme: dark)" href="icons/splash-828x1792-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1242x2688.png">
+<link rel="apple-touch-startup-image" media="(device-width: 414px) and (device-height: 896px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1242x2688-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1170x2532.png">
+<link rel="apple-touch-startup-image" media="(device-width: 390px) and (device-height: 844px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1170x2532-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1284x2778.png">
+<link rel="apple-touch-startup-image" media="(device-width: 428px) and (device-height: 926px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1284x2778-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1206x2622.png">
+<link rel="apple-touch-startup-image" media="(device-width: 402px) and (device-height: 874px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1206x2622-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1320x2868.png">
+<link rel="apple-touch-startup-image" media="(device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1320x2868-gelap.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: light)" href="icons/splash-1260x2736.png">
+<link rel="apple-touch-startup-image" media="(device-width: 420px) and (device-height: 912px) and (-webkit-device-pixel-ratio: 3) and (prefers-color-scheme: dark)" href="icons/splash-1260x2736-gelap.png">
 <link rel="preload" href="data/quran.json" as="fetch" crossorigin>
 <link rel="preload" href="data/hafs.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Shafawi","alternateName":["شفوي","Shafawi Uji Hafazan"],
+"url":"https://zulfikarair5-ops.github.io/Shafawi/","inLanguage":["ms","en"],
+"description":"App untuk uji hafazan Al-Quran: tebuk ayat, teka surah, kenal pasti kedudukan ayat dalam Mushaf Madinah dan catatan muraja'ah.",
+"applicationCategory":"EducationalApplication","operatingSystem":"iOS, Android, Web",
+"image":"https://zulfikarair5-ops.github.io/Shafawi/icons/og-banner-cerah.jpg",
+"offers":{"@type":"Offer","price":"0","priceCurrency":"MYR"},
+"keywords":"uji hafazan Quran, tebuk ayat, murajaah, hafazan Al-Quran, Mushaf Madinah, hafiz, tahfiz"}
+</script>
 </head>
 <body>
-<div id="splash" aria-hidden="true"><div class="sp-wrap"><img class="sp-icon" src="icons/icon-512.png" width="124" height="124" alt="" decoding="sync"><p class="sp-tag"><span>Say it.</span> <span>Prove it.</span> <span>Keep it.</span></p></div></div>
+<div id="splash" aria-hidden="true"><div class="sp-wrap"><div class="sp-icon"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" aria-hidden="true"><defs><linearGradient id="spg" x1="0" y1="0" x2="1024" y2="1024" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFFBF1"/><stop offset="1" stop-color="#EFE5CE"/></linearGradient></defs><rect class="sp-bg" width="1024" height="1024" fill="url(#spg)"/><g class="sp-kh" transform="translate(480.00,640.00) rotate(-45) scale(0.46886)"><g class="sp-l1"><path d="M337 0H1242V-180H1103V-263C1103 -461 963 -566 813 -566C661 -566 526 -437 526 -273C526 -242 532 -211 545 -180H366C276 -180 236 -234 236 -288C236 -344 277 -400 360 -401V-566C144 -565 50 -422 50 -280C50 -139 142 0 337 0ZM712 -271C712 -343 765 -380 818 -380C868 -380 917 -346 917 -283V-180H804C741 -180 712 -224 712 -271ZM728 -713C728 -670 764 -636 813 -636C862 -636 898 -670 898 -713C898 -756 862 -790 813 -790C764 -790 728 -756 728 -713ZM1222 0H2292V-566H2106V-180H1920V-466H1734V-180H1548V-566H1362V-180H1222ZM1643 -713C1643 -670 1679 -636 1728 -636C1777 -636 1813 -670 1813 -713C1813 -756 1777 -790 1728 -790C1679 -790 1643 -756 1643 -713ZM1739 -887C1739 -844 1775 -810 1824 -810C1873 -810 1909 -844 1909 -887C1909 -930 1873 -964 1824 -964C1775 -964 1739 -930 1739 -887ZM1835 -713C1835 -670 1871 -636 1920 -636C1969 -636 2005 -670 2005 -713C2005 -756 1969 -790 1920 -790C1871 -790 1835 -756 1835 -713Z" transform="translate(-1171.00,0)" fill="#0F3D2B"/></g><g class="sp-l2"><path d="M364 298H627C822 298 927 181 927 0V-1V-180H550V-268C550 -351 606 -396 665 -396C709 -396 754 -371 780 -320L927 -402C876 -523 766 -582 656 -582C510 -582 364 -476 364 -273V0H741C741 63 702 112 613 112H364C275 112 236 62 236 14V-128H50L51 23C52 182 154 298 364 298ZM333 446C333 489 369 523 418 523C467 523 503 489 503 446C503 403 467 369 418 369C369 369 333 403 333 446ZM525 446C525 489 561 523 610 523C659 523 695 489 695 446C695 403 659 369 610 369C561 369 525 403 525 446ZM1220 113 1221 299C1541 299 1604 185 1604 0V-273C1604 -461 1464 -566 1314 -566C1162 -566 1027 -437 1027 -273C1027 -147 1099 0 1277 0H1418C1418 86 1391 113 1220 113ZM1213 -271C1213 -343 1266 -380 1319 -380C1369 -380 1418 -346 1418 -283V-180H1305C1242 -180 1213 -224 1213 -271Z" transform="translate(-918.00,673.00)" fill="#0F3D2B"/></g></g><g class="sp-ms"><path class="sp-moon" d="M171.74,93.93 A81.07,81.07 0 1 0 252.18,199.51 A66.47,66.47 0 0 1 171.74,93.93 Z" fill="#9A7230"/><polygon class="sp-star" points="277.33,93.01 284.56,113.79 306.55,114.24 289.02,127.53 295.39,148.59 277.33,136.02 259.28,148.59 265.65,127.53 248.12,114.24 270.11,113.79" fill="#9A7230"/></g></svg></div></div></div>
 <div class="app">
   <header>
-    <button class="brand" id="brand" aria-label="Shafawi, ke Home">
+    <button class="brand" id="brand" aria-label="Shafawi, ke Home" data-ta="brandAria">
       <svg class="logo" role="img" aria-label="Shafawi شفوي" xmlns="http://www.w3.org/2000/svg" viewBox="364 364 9290.7 1487.0">
   
   
@@ -54,15 +89,26 @@
   <path d="M296 15C438 15 565 -68 565 -204C565 -308 492 -377 380 -425C304 -455 253 -466 253 -499C253 -523 281 -543 319 -543C353 -543 409 -526 429 -489L538 -593C512 -663 426 -715 317 -715C183 -715 67 -627 67 -505C67 -398 143 -338 233 -299C303 -268 375 -237 375 -200C375 -170 336 -156 296 -156C236 -156 182 -183 152 -227L38 -115C74 -36 180 15 296 15ZM683 0H873V-304C873 -367 907 -412 969 -412C1026 -412 1058 -380 1058 -304V0H1249V-304C1249 -530 1144 -581 1038 -581C971 -581 915 -558 873 -520V-700H683ZM1626 15C1702 15 1761 -13 1803 -62V0H1985V-566H1803V-505C1760 -555 1700 -582 1626 -582C1463 -582 1348 -450 1348 -283C1348 -123 1458 15 1626 15ZM1535 -284C1535 -354 1592 -412 1668 -412C1738 -412 1797 -363 1797 -284C1797 -208 1742 -155 1667 -155C1587 -155 1535 -217 1535 -284ZM2142 0H2321V-407H2435V-566H2321V-583C2321 -598 2330 -635 2379 -635C2396 -635 2416 -630 2435 -623V-762C2402 -774 2350 -781 2315 -781C2198 -781 2142 -689 2142 -583V-566H2075V-407H2142ZM2749 15C2825 15 2884 -13 2926 -62V0H3108V-566H2926V-505C2883 -555 2823 -582 2749 -582C2586 -582 2471 -450 2471 -283C2471 -123 2581 15 2749 15ZM2658 -284C2658 -354 2715 -412 2791 -412C2861 -412 2920 -363 2920 -284C2920 -208 2865 -155 2790 -155C2710 -155 2658 -217 2658 -284ZM3399 0H3489L3602 -275L3720 0H3811L4013 -566H3810L3738 -307L3631 -565H3579L3471 -307L3399 -566H3196ZM4112 0H4302V-566H4112ZM4101 -714C4101 -661 4147 -618 4207 -618C4268 -618 4313 -661 4313 -714C4313 -766 4268 -809 4207 -809C4147 -809 4101 -766 4101 -714Z" transform="translate(5926.5,0) scale(0.78)" fill="currentColor"/></g></g>
 </svg>
     </button>
+    <div class="langsw" role="group" aria-label="Bahasa" data-ta="langAria"><button data-lang="ms" lang="ms" aria-pressed="true">BM</button><button data-lang="en" lang="en" aria-pressed="false">EN</button></div>
     <button class="iconbtn" id="theme" aria-label="Tukar mod gelap"></button>
   </header>
-  <main id="view"><div class="loading">Memuatkan mushaf…</div></main>
-  <footer><nav class="tabs" id="tabs" aria-label="Navigasi utama">
-    <button class="tab" id="home" data-tab-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"/></svg>Utama</button>
-    <button class="tab" data-tab-go="uji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg>Uji</button>
-    <button class="tab" data-tab-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg>Library</button>
+  <main id="view"><div class="loading" data-t="loading">Memuatkan mushaf…</div></main>
+  <footer><nav class="tabs" id="tabs" aria-label="Navigasi utama" data-ta="navAria">
+    <button class="tab" id="home" data-tab-go="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M4 10.5L12 4l8 6.5V20h-5v-6H9v6H4z"/></svg><span data-t="tabHome">Utama</span></button>
+    <button class="tab" data-tab-go="uji"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5z"/><path d="M12 6.5v13"/></svg><span data-t="tabUji">Tebuk</span></button>
+    <button class="tab" data-tab-go="library"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12v16l-6-4-6 4z"/></svg><span data-t="tabLib">Catatan</span></button>
+    <button class="tab" data-tab-go="pencapaian"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M7 16.5v-5M12 16.5V7M17 16.5v-8"/></svg><span data-t="tabProg">Pencapaian</span></button>
   </nav></footer>
 </div>
+<section class="sr-only" aria-labelledby="seo-t">
+  <h2 id="seo-t">Shafawi: app uji hafazan Al-Quran</h2>
+  <p>Shafawi membantu anda menguji hafazan Al-Quran sendiri. Mod Tebuk Ayat memaparkan satu ayat secara rawak; anda teka surah dan kenal pasti kedudukan ayat itu di muka surat Mushaf Madinah. Ayat yang lemah boleh disimpan dalam Catatan untuk muraja'ah, dan tab Pencapaian menunjukkan skor setiap sesi.</p>
+  <p>Shafawi is a free Quran memorization (hifz) test app: guess the surah, find the ayah's position on the Madinah Mushaf page, and keep muraja'ah notes for weak verses. Works offline on iPhone and Android.</p>
+</section>
 <script src="app.js"></script>
+<script>/* Pengaman: kalau app.js gagal (contoh iPhone lama), skrin pembuka tetap hilang dan ralat sebenar dipaparkan supaya boleh dilaporkan. */
+setTimeout(function(){var s=document.getElementById('splash');if(s&&s.parentNode)s.parentNode.removeChild(s);
+var v=document.getElementById('view');if(!v||!v.querySelector('.loading')||!__shErr.length)return;
+var p=document.createElement('p');p.className='err';p.textContent=(document.documentElement.lang==='en'?'The app could not start on this phone. Please screenshot this and send it to us: ':'App tidak dapat dibuka di telefon ini. Sila tangkap skrin ini dan hantar kepada kami: ')+__shErr.join(' | ')+' · '+navigator.userAgent;v.appendChild(p)},8000)</script>
 </body>
 </html>

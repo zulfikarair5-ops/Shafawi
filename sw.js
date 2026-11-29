@@ -1,5 +1,5 @@
 // Shafawi service worker: keeps the app and the mushaf data available offline.
-const VERSION = 'thebook-v17';
+const VERSION = 'thebook-v34';
 // Pustaka AI (transformers.js + enjin ONNX) disimpan berasingan supaya tidak dimuat turun semula setiap kali app dikemas kini.
 const AILIB = 'shafawi-ailib-3.7.5';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
@@ -24,6 +24,8 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const isFont = url.host === 'fonts.googleapis.com' || url.host === 'fonts.gstatic.com' || url.host === 'cdn.jsdelivr.net';
   if (url.origin !== location.origin && !isFont) return;
+  // Halaman pengenalan ialah laman web biasa: biar pelayar ambil terus, jangan cache.
+  if (url.pathname.includes('/pengenalan/')) return;
   // App files: network first so updates arrive, cache as fallback for offline.
   // Big data and fonts: cache first.
   if (url.host === 'cdn.jsdelivr.net' && url.pathname.startsWith('/npm/@huggingface/transformers@')) {
