@@ -43,7 +43,7 @@
     const s = { conf: 0, base: 0, err: null, mistakes: 0, running: false, busy: false, lastMs: 0 };
     let ctx, src, proc, stream, timer;
     let buf = new Float32Array(SR * 120), len = 0;
-    let fin = false, segStart = 0, lastPass = 0, pendKey = '', speechAt = -1, noise = 0.004, ratio = 1, tail = null;
+    let fin = false, segStart = 0, lastPass = 0, pendKey = '', pendAt = 0, speechAt = -1, noise = 0.004, ratio = 1, tail = null;
     const FR = 480; let frAcc = 0, frN = 0; // VAD setiap 30ms
     const update = () => opts.onUpdate && opts.onUpdate(s);
 
@@ -133,7 +133,7 @@
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
       // Juga bila perkataan pertama tetingkap herot kerana dipotong di tengah (contoh عند الله -> تالله).
-      if (r.err && (r.err.pos < s.conf || r.err.hi === 0)) r = best(hyp, s.base, Math.max(s.base, s.conf), 2, r);
+      if (r.err && (r.err.pos < s.conf || r.err.hi === 0 || (from > 0 && W[r.err.hi].s * FRAME < SR))) r = best(hyp, s.base, Math.max(s.base, s.conf), 2, r);
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
@@ -152,7 +152,9 @@
       const firm = i => paused || (i < hyp.length - 1 && (m.T - 1 - W[i].e) * FRAME >= SR * 1.2);
       if (r.err && firm(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
-        if (paused || key === pendKey) {
+        // Kesalahan mesti kekal sama selama 2 s audio baru (mad panjang seperti وَإِنَّمَآ didengar
+        // sebagai وان sehingga madnya habis), atau pengguna berhenti membaca.
+        if (paused || (key === pendKey && end - pendAt >= SR * 2)) {
           // Sebelum menanda salah, dengar semula dengan konteks 6 s lebih panjang: potongan tetingkap
           // kadang merosakkan bunyi awal perkataan (contoh فطور didengar سطور).
           if (!(s.err && s.err.pos === r.err.pos)) {
@@ -170,7 +172,7 @@
                 pendKey = ''; update(); fin = false; return;
               }
               // Konteks panjang tidak mendengar perkataan salah yang sama: belum pasti, tunggu.
-              if (!(r2 && r2.err && r2.err.pos === r.err.pos)) { pendKey = ''; fin = false; return; }
+              if (!(r2 && r2.err && r2.err.pos === r.err.pos)) { fin = false; return; }
             }
           }
           s.conf = Math.max(s.conf, r.err.pos);
@@ -179,7 +181,7 @@
           s.base = r.err.pos; segStart = Math.min(end, cutAt(r.err.hi)); pendKey = '';
           update(); fin = false; return;
         }
-        pendKey = key;
+        if (key !== pendKey) { pendKey = key; pendAt = end; }
       } else if (!r.err) pendKey = '';
       // Sahkan perkataan stabil yang sepadan, kemudian potong tetingkap selepas perkataan itu.
       // Tetingkap baru bermula pada perkataan terakhir yang disahkan, supaya model masih dengar
