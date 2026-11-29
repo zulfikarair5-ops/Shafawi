@@ -45,9 +45,6 @@
     if (!a || !b) return false;
     a = fin(a); b = fin(b);
     if (a === b) return true;
-    // Dengung (ghunnah) membuat model kadang tidak menulis ن atau م: وَإِنَّمَآ didengar وما.
-    if (b.length >= 3 && a.length === b.length - 1) for (let k = 1; k < b.length - 1; k++) // bukan huruf pertama atau akhir
-      if ((b[k] === 'ن' || b[k] === 'م') && b.slice(0, k) + b.slice(k + 1) === a) return true;
     const { d, ok } = lev(a, b);
     if (!ok) return hamz(h, e, a, b);
     const L = Math.max(a.length, b.length);
@@ -91,7 +88,6 @@
     return String(text || '').replace(/[.,،؛؟!?"'«»()\[\]{}0-9٠-٩۝]/g, ' ').split(/\s+/).filter(w => skel(w));
   }
 
-  const exact = (h, e) => fin(skel(h)) === fin(skel(e));
-  const api = { skel, same, align, words, exact };
+  const api = { skel, same, align, words };
   if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.ShafawiMatch = api;
 })(typeof self !== 'undefined' ? self : this);

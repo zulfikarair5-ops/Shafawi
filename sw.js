@@ -1,5 +1,5 @@
 // Shafawi service worker: keeps the app and the mushaf data available offline.
-const VERSION = 'thebook-v36';
+const VERSION = 'thebook-v35';
 // Pustaka AI (enjin ONNX) disimpan berasingan supaya tidak dimuat turun semula setiap kali app dikemas kini.
 const AILIB = 'shafawi-ailib-ort-1.20.1';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
