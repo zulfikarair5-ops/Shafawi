@@ -2,10 +2,10 @@
 // Dimuatkan hanya bila pengguna memilih mod suara, supaya app kekal pantas.
 (function () {
   const M = self.ShafawiMatch;
-  const MODEL = 'nael239/tasme3-whisper-base-ar-quran-web';
-  const REV = 'de82316c38fe2a9f03217aad7eb5865877cc0899';
-  const CHECK = 'https://huggingface.co/' + MODEL + '/resolve/' + REV + '/onnx/decoder_model_merged_quantized.onnx';
-  const SR = 16000;
+  // Model quran-asr-small (Conformer-CTC, MIT). Disemak beberapa kali sesaat pada tetingkap audio pendek.
+  const CHECK = 'https://huggingface.co/Abdou/quran-asr-small/resolve/0c2744b9d70aaf45ba574c30c5d318c575258e66/model.int8.onnx';
+  const CACHE = 'shafawi-asr-small-v1';
+  const SR = 16000, FRAME = 640; // 1 bingkai keluaran model = 40 ms = 640 sampel
 
   /* ---------- model (Web Worker) ---------- */
   const eng = { state: 'idle', loaded: 0, total: 0, err: '', subs: new Set() };
@@ -14,7 +14,7 @@
   const emit = () => eng.subs.forEach(f => { try { f(eng) } catch (e) {} });
 
   async function cached() {
-    try { const c = await caches.open('transformers-cache'); return !!(await c.match(CHECK)); } catch (e) { return false; }
+    try { const c = await caches.open(CACHE); return !!(await c.match(CHECK)); } catch (e) { return false; }
   }
   function load() {
     if (worker && eng.state !== 'error') return;
@@ -38,6 +38,7 @@
 
   /* ---------- rakaman mikrofon ---------- */
   // Penyemak satu sesi bacaan. exp = senarai perkataan mushaf yang dijangka.
+  // opts.lead = perkataan ayat soalan: jika pengguna mengulang ayat soalan dahulu, ia diabaikan.
   function Session(exp, opts) {
     const s = { conf: 0, base: 0, err: null, mistakes: 0, running: false, busy: false, lastMs: 0 };
     let ctx, src, proc, stream, timer;
@@ -76,11 +77,11 @@
       await resumed;
       ratio = ctx.sampleRate / SR;
       src = ctx.createMediaStreamSource(stream);
-      proc = ctx.createScriptProcessor(4096, 1, 1);
+      proc = ctx.createScriptProcessor(2048, 1, 1);
       proc.onaudioprocess = e => { if (s.running) push(down(e.inputBuffer.getChannelData(0))); };
       src.connect(proc); proc.connect(ctx.destination);
       s.running = true; update();
-      timer = setInterval(tick, 200);
+      timer = setInterval(tick, 100);
     }
     function stop() {
       const wasOn = s.running;
@@ -103,45 +104,49 @@
     function tick() {
       if (!s.running || s.busy || eng.state !== 'ready') return;
       const end = len;
-      if (speechAt < segStart) return;                 // belum ada suara dalam segmen ini
-      const paused = end - speechAt > SR * 0.75;         // berhenti seketika (waqaf / tarik nafas)
-      if (end - segStart < SR * 0.5) return;
-      if (end - lastPass < SR * 0.6 && !(paused && lastPass <= speechAt)) return;
-      if (paused && lastPass > speechAt) return;         // segmen ini sudah disemak selepas berhenti
-      pass(end, paused || end - segStart > SR * 24);
+      if (speechAt < segStart) return;                 // tiada suara dalam tetingkap ini
+      const paused = end - speechAt > SR * 0.6;          // berhenti seketika (waqaf / tarik nafas)
+      if (end - segStart < SR * 0.3) return;
+      if (paused && lastPass > speechAt) return;         // tetingkap ini sudah disemak selepas berhenti
+      if (!paused && end - lastPass < SR * 0.2) return;
+      if (end - segStart > SR * 14) segStart = end - SR * 14; // jangan biar tetingkap terlalu panjang
+      pass(end, paused);
     }
 
     async function pass(end, paused) {
       s.busy = true; lastPass = end;
-      const audio = buf.slice(segStart, end);
+      const from = segStart, audio = buf.slice(from, end);
       const m = await transcribe(audio);
       s.busy = false;
-      
       if (m.type === 'error') { fin = false; opts.onError && opts.onError(m.msg); return; }
+      if (from !== segStart) return;                     // tetingkap berubah semasa memproses
       s.lastMs = m.ms;
-      let hyp = M.words(m.text);
-      hyp = strip(hyp);
+      let W = strip(m.words || []);
+      const hyp = W.map(w => w.w);
       const r = M.align(hyp, exp, s.base);
-      opts.onHeard && opts.onHeard(m.text, r);
-      if (r.err && (!r.err.last || paused)) {
+      // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
+      const stable = i => paused || i < hyp.length - 1;
+      const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
+      if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
         if (paused || key === pendKey) {
           s.conf = Math.max(s.conf, r.err.pos);
           s.err = { pos: r.err.pos, heard: r.err.heard, at: Date.now() };
           s.mistakes++;
-          s.base = r.err.pos; segStart = end; pendKey = '';
+          s.base = r.err.pos; segStart = Math.min(end, cutAt(r.err.hi)); pendKey = '';
           update(); fin = false; return;
         }
         pendKey = key;
-      } else pendKey = '';
-      // Perkataan yang disahkan betul. Perkataan terakhir belum disahkan kecuali pengguna sudah berhenti.
-      let c = r.err ? r.err.pos : r.j;
-      if (!paused && !r.err && r.matched.length && r.matched[r.matched.length - 1].i === hyp.length - 1) {
-        const prev = r.matched.length > 1 ? r.matched[r.matched.length - 2] : null;
-        c = prev ? prev.j + 1 : s.base;
-      }
-      if (c > s.conf) { s.conf = c; if (s.err && s.conf > s.err.pos) s.err = null; }
-      if (paused && !r.err) { s.base = r.j; s.conf = Math.max(s.conf, r.j); segStart = end; if (s.err && s.conf > s.err.pos) s.err = null; }
+      } else if (!r.err) pendKey = '';
+      // Sahkan perkataan stabil yang sepadan, kemudian potong tetingkap selepas perkataan itu.
+      let last = null;
+      for (const x of r.matched) if (stable(x.i)) last = x;
+      if (last) {
+        if (last.j + 1 > s.conf) s.conf = last.j + 1;
+        s.base = last.j + 1;
+        segStart = paused && !r.err ? end : Math.min(end, cutAt(last.i));
+        if (s.err && s.conf > s.err.pos) s.err = null;
+      } else if (paused && !r.err) segStart = end;
       update();
       // Mikrofon dimatikan semasa AI sedang memproses: semak baki audio terakhir.
       if (fin && !s.running) { fin = false; if (len > segStart && speechAt >= segStart) pass(len, true); }
@@ -149,22 +154,29 @@
 
     // Buang isti'azah / basmalah di awal bacaan (contoh bila ayat seterusnya ialah awal surah).
     const PRE = [['اعوذ', 'بالله', 'من', 'الشيطان', 'الرجيم'], ['بسم', 'الله', 'الرحمن', 'الرحيم']].map(a => a.map(M.skel));
-    function strip(h) {
-      if (s.base !== 0) return h;
+    const LEAD = (opts.lead || []);
+    function strip(W) {
+      if (s.base !== 0 || !W.length) return W;
       let k = 0;
+      const at = i => W[i] && M.skel(W[i].w);
       for (const p of PRE) {
         if (exp.length >= p.length && p.every((w, i) => M.skel(exp[i]) === w)) continue; // ayat itu sendiri bermula dengan lafaz ini
-        if (p.every((w, i) => h[k + i] && M.skel(h[k + i]) === w)) k += p.length;
+        if (p.every((w, i) => at(k + i) === w)) k += p.length;
       }
-      return h.slice(k);
+      // Pengguna mengulang ayat soalan (atau hujungnya) sebelum menyambung: abaikan.
+      if (LEAD.length && W[k] && !M.same(W[k].w, exp[0])) {
+        const p0 = LEAD.findIndex(w => M.same(W[k].w, w));
+        if (p0 >= 0) { let q = p0; while (k < W.length && q < LEAD.length && M.same(W[k].w, LEAD[q])) { k++; q++; } }
+      }
+      return W.slice(k);
     }
 
     // Untuk ujian: suap audio 16 kHz terus tanpa mikrofon.
-    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 200); };
+    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 100); };
     s.feed = x => { if (s.running) push(x); };
     s.start = start; s.stop = stop; s.accept = accept;
     return s;
   }
 
-  self.ShafawiVoice = { eng, cached, load, Session, sizeMB: 127 };
+  self.ShafawiVoice = { eng, cached, load, Session, sizeMB: 48 };
 })();
