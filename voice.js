@@ -144,7 +144,7 @@
       const tm = r.matched.length && r.matched[r.matched.length - 1];
       if (!tm || tm.i !== hyp.length - 1) tail = null;
       else if (!tail || tail.j !== tm.j) tail = { j: tm.j, at: end };
-      const settled = i => stable(i) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5 || (tail && i === tm.i && end - tail.at >= SR * 1.2);
+      const settled = (i, j) => stable(i) || (j != null && M.exact(hyp[i], exp[j])) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5 || (tail && i === tm.i && end - tail.at >= SR * 1.2);
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
@@ -183,7 +183,7 @@
       // Model perlukan konteks: simpan sekurang-kurangnya 3 s audio dalam tetingkap (beberapa perkataan
       // yang sudah disahkan), kerana tetingkap pendek membuat model tersalah dengar.
       let last = null, prev = null;
-      const ok = r.matched.filter(x => settled(x.i));
+      const ok = r.matched.filter(x => settled(x.i, x.j));
       if (ok.length) last = ok[ok.length - 1];
       for (let k = ok.length - 2; k >= 0; k--) if (end - cutAt(ok[k].i) >= SR * 3) { prev = ok[k]; break; }
       if (last) {
