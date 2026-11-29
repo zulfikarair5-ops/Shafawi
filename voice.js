@@ -138,7 +138,9 @@
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
       // (contoh mad panjang di hujung ayat sebelum ayat seterusnya dibaca tanpa berhenti).
-      const stable = i => paused || i < hyp.length - 1 || (m.T - 1 - W[i].e) * FRAME >= SR * 0.5;
+      // Hanya untuk perkataan yang sepadan: perkataan separuh dibaca (mad panjang) tidak dikira salah.
+      const stable = i => paused || i < hyp.length - 1;
+      const settled = i => stable(i) || (m.T - 1 - W[i].e) * FRAME >= SR * 0.5;
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
@@ -155,7 +157,7 @@
       // Tetingkap baru bermula pada perkataan terakhir yang disahkan, supaya model masih dengar
       // permulaan perkataan seterusnya dengan sempurna (memotong tepat di hujung perkataan merosakkan bunyi).
       let last = null, prev = null;
-      for (const x of r.matched) if (stable(x.i)) { prev = last; last = x; }
+      for (const x of r.matched) if (settled(x.i)) { prev = last; last = x; }
       if (last) {
         if (last.j + 1 > s.conf) s.conf = last.j + 1;
         if (s.err && s.conf > s.err.pos) s.err = null;
