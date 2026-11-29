@@ -133,7 +133,7 @@
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
       // tidak didengar, atau terdengar lain kerana dipotong, jangan kira sebagai salah: cuba tanpanya.
       // Juga bila perkataan pertama tetingkap herot kerana dipotong di tengah (contoh عند الله -> تالله).
-      if (r.err && (capped || r.err.pos < s.conf || r.err.hi === 0 || (from > 0 && W[r.err.hi].s * FRAME < SR))) r = best(hyp, s.base, Math.max(s.base, s.conf) + (capped ? 15 : 0), 2, r);
+      if (r.err && (capped || r.err.pos < s.conf || r.err.hi === 0 || (from > 0 && W[r.err.hi].s * FRAME < SR))) r = best(hyp, s.base, Math.max(s.base, s.conf) + (capped ? 15 : 0), 3, r);
       if (r.err && r.err.pos < s.conf) r.err = null;
       // Perkataan "stabil" = bukan perkataan terakhir yang mungkin belum habis dibaca.
       // Perkataan terakhir juga stabil jika tiada huruf baru didengar selama 0.5 s selepasnya
