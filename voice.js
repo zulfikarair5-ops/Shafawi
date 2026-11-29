@@ -122,6 +122,10 @@
       if (from !== segStart) return;                     // tetingkap berubah semasa memproses
       s.lastMs = m.ms;
       let W = strip(m.words || []);
+      // Baris hujung perkataan sebelum potongan (contoh ـزُ) kadang didengar sebagai و di depan
+      // perkataan pertama tetingkap: والغفور untuk ٱلۡغَفُورُ. Buang و itu jika tanpanya perkataan sepadan.
+      if (W.length && exp[s.base] && /^[وف]./.test(W[0].w) && !M.same(W[0].w, exp[s.base]) && M.same(W[0].w.slice(1), exp[s.base]))
+        W = [{ ...W[0], w: W[0].w.slice(1) }, ...W.slice(1)];
       const hyp = W.map(w => w.w);
       let r = M.align(hyp, exp, s.base);
       // Perkataan pertama tetingkap ialah perkataan yang sudah disahkan (konteks bunyi). Jika ia
