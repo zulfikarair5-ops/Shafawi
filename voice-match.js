@@ -6,7 +6,6 @@
   // Rangka perkataan: tanpa baris, alif dan hamzah, supaya ejaan Uthmani dan imla'i sama.
   function skel(w) {
     return String(w)
-      .replace(/\u0648\u0670/g, '')               // وٰ dibaca alif: ٱلصَّلَوٰةَ = الصلاة
       .replace(/\u06E7/g, '\u064A')                // ya kecil di tengah: إِبۡرَٰهِـۧمَ = إبراهيم
       .replace(/\u06E6/g, '')                      // ya silah (بِهِۦ) tidak ditulis dalam imla'i
       .replace(/\u06E8/g, '\u0646')                // nun kecil: نُـۨجِي = ننجي
