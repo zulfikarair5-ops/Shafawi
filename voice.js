@@ -43,7 +43,7 @@
     const s = { conf: 0, base: 0, err: null, mistakes: 0, running: false, busy: false, lastMs: 0 };
     let ctx, src, proc, stream, timer;
     let buf = new Float32Array(SR * 120), len = 0;
-    let fin = false, segStart = 0, lastPass = 0, pendKey = '', speechAt = -1, noise = 0.004, ratio = 1;
+    let fin = false, segStart = 0, lastPass = 0, pendKey = '', speechAt = -1, noise = 0.004, ratio = 1, tail = null;
     const FR = 480; let frAcc = 0, frN = 0; // VAD setiap 30ms
     const update = () => opts.onUpdate && opts.onUpdate(s);
 
@@ -71,7 +71,7 @@
       // Mula (atau sambung) rakaman. AudioContext dicipta segera dalam ketikan supaya iOS benarkan audio.
       ctx = new (window.AudioContext || window.webkitAudioContext)();
       const resumed = ctx.resume();
-      len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; frAcc = 0; frN = 0; fin = false;
+      len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; frAcc = 0; frN = 0; fin = false;
       s.base = s.err ? s.err.pos : s.conf;
       stream = await navigator.mediaDevices.getUserMedia({ audio: { channelCount: 1, echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
       await resumed;
@@ -140,7 +140,12 @@
       // (contoh mad panjang di hujung ayat sebelum ayat seterusnya dibaca tanpa berhenti).
       // Hanya untuk perkataan yang sepadan: perkataan separuh dibaca (mad panjang) tidak dikira salah.
       const stable = i => paused || i < hyp.length - 1;
-      const settled = i => stable(i) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5;
+      // ...atau perkataan terakhir yang sama sudah sepadan selama 1.2 s (model kadang memanjangkan
+      // huruf akhir sehingga hujung tetingkap, contoh ر dalam ٱلۡغَفُورُ).
+      const tm = r.matched.length && r.matched[r.matched.length - 1];
+      if (!tm || tm.i !== hyp.length - 1) tail = null;
+      else if (!tail || tail.j !== tm.j) tail = { j: tm.j, at: end };
+      const settled = i => stable(i) || (m.T - 1 - (W[i].l ?? W[i].e)) * FRAME >= SR * 0.5 || (tail && i === tm.i && end - tail.at >= SR * 1.2);
       const cutAt = i => from + Math.min((W[i].e + 3), i + 1 < W.length ? W[i + 1].s : Infinity, m.T) * FRAME;
       if (r.err && stable(r.err.hi)) {
         const key = r.err.pos + '|' + M.skel(r.err.heard);
@@ -189,7 +194,7 @@
     }
 
     // Untuk ujian: suap audio 16 kHz terus tanpa mikrofon.
-    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 100); };
+    s.startFeed = () => { len = 0; segStart = 0; lastPass = 0; speechAt = -1; pendKey = ''; tail = null; s.base = s.err ? s.err.pos : s.conf; s.running = true; update(); timer = setInterval(tick, 100); };
     s.feed = x => { if (s.running) push(x); };
     s.start = start; s.stop = stop; s.accept = accept;
     return s;
