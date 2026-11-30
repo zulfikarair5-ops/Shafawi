@@ -368,10 +368,8 @@ header{padding-bottom:8px}
 .jnav .pgnow,.jnav #nd-pg{flex:1}.jnav .pgnow{display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted)}
 /* Selak muka surat: leret mendatar di mushaf, tatal menegak kekal biasa */
 #pg{position:relative;touch-action:pan-y pinch-zoom}
-.mush-wrap{position:relative;will-change:transform}
-.mush-wrap::after{content:"";position:absolute;inset:0;border-radius:10px;pointer-events:none;opacity:var(--shade,0);background:linear-gradient(270deg,rgba(0,0,0,.04),rgba(0,0,0,.32))}
-.mush-wrap.tr::after{background:linear-gradient(90deg,rgba(0,0,0,.04),rgba(0,0,0,.32))}
-.mush-wrap.turning{position:absolute;top:0;left:0;right:0;z-index:3;-webkit-backface-visibility:hidden;backface-visibility:hidden;pointer-events:none}
+.mush-wrap{will-change:transform}
+#pg>.nbpg{position:absolute;top:0;left:0;right:0;pointer-events:none;will-change:transform}
 .dhead{margin:0 0 8px}.ncat{margin:0 0 6px;padding:6px 12px}.ncat span{font-size:19px;line-height:1.6}
 .ulrow{display:flex;align-items:center;gap:10px;margin-top:10px}.ulrow .boxes{flex:1;display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .ulrow .box{width:auto;height:40px}.ulrow .box[aria-pressed=true]{color:var(--onbtn)}.ulrow #ucn{font-weight:800;color:var(--gold);font-size:14px}
