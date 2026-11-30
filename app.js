@@ -298,8 +298,7 @@ const R={};
 R.home=()=>{
   const gi=gIdx(15,9),act=live().length,done=notes.length-act;
   const tot=notes.length*5,rep=notes.reduce((t,n)=>t+n.ulangan.filter(Boolean).length,0),C=2*Math.PI*23,f=tot?C*rep/tot:0;
-  V.innerHTML=`<div class="greet"><small>${esc(hijri())}</small><h1>Assalamualaikum</h1></div>
-  <section class="hero"><div class="date"><span>بِسۡمِ ٱللَّهِ</span></div>
+  V.innerHTML=`<section class="hero"><div class="date"><span>بِسۡمِ ٱللَّهِ</span></div>
   ${rehal()}<div class="quran">${ayText(gi)}</div><div class="cap">Al-Hijr · 15:9</div></section>
   <div class="actions">
    <button class="tile main" data-go="mod">${star(IC.book)}<div><b>${t('hTebuk')}</b><span>${t('hTebukSub')}</span></div><i class="go">›</i></button>
