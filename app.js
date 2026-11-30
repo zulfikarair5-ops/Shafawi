@@ -217,7 +217,54 @@ async function showPage(el,p,gi){
   let html=null;
   if(M){const ok=await Promise.all(pageFonts(p).map(qfont));if(ok.every(Boolean))html=glyphHTML(p,gi)}
   if(el.dataset.tok!==tok)return;
-  el.innerHTML=html||pageHTML(p,rng(gi));fitPage(el)}
+  const ov=el.querySelector('.turning');
+  el.innerHTML=html||pageHTML(p,rng(gi));fitPage(el);
+  if(ov){el.appendChild(ov);playTurn(el,ov)}
+  // Muat awal fon muka surat jiran supaya selakan seterusnya terus siap.
+  if(M)[p-1,p+1].forEach(q=>{if(q>=1&&q<=604)pageFonts(q).forEach(qfont)})}
+
+/* ---------- selak muka surat ----------
+   Mushaf Arab dibuka dari kanan: leret ke kanan = muka surat selepas, leret ke kiri = sebelum
+   (sama dengan butang ‹ di kiri = selepas, › di kanan = sebelum).
+   Muka surat lama berpusing pada tepinya dan hilang, muka surat baharu kelihatan di bawahnya. */
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+let turnFx=null;
+// f: -1..1, bahagian lebar yang telah dileret (positif = ke kanan).
+function tilt(w,f){
+  const a=Math.acos(1-Math.min(1,Math.abs(f)))*180/Math.PI;
+  w.style.transformOrigin=f>=0?'right center':'left center';
+  w.style.transform=f?`perspective(2400px) rotateY(${f>=0?a:-a}deg)`:'';
+  w.style.setProperty('--shade',Math.min(1,Math.abs(f)*1.4).toFixed(3));w.classList.toggle('tr',f>=0)}
+function playTurn(pg,ov){
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{
+    const d=+ov.dataset.d;ov.style.transition='transform .42s cubic-bezier(.35,.2,.3,1),opacity .42s ease-in';
+    ov.style.transformOrigin=d>0?'right center':'left center';
+    ov.style.transform=`perspective(2400px) rotateY(${d>0?92:-92}deg)`;ov.style.opacity='.2';ov.classList.toggle('tr',d>0);
+    let done=false;const fin=()=>{if(done)return;done=true;ov.remove();pg.style.minHeight=''};
+    ov.addEventListener('transitionend',fin);setTimeout(fin,600)}))}
+// Pasang butang ‹ › dan leretan pada #pg. cur = muka surat sekarang, nav(d) lukis semula di cur+d.
+function pager(pg,cur,nav){
+  if(turnFx&&turnFx.el){const o=turnFx.el;o.classList.add('turning');o.dataset.d=turnFx.d;pg.style.minHeight=turnFx.h+'px';pg.appendChild(o)}
+  turnFx=null;
+  const can=d=>cur+d>=1&&cur+d<=604;
+  const turn=(d,w)=>{if(!can(d))return;w=w||pg.querySelector('.mush-wrap:not(.turning)');
+    turnFx=w&&!RM.matches?{el:w,d,h:pg.offsetHeight}:null;nav(d)};
+  const pn=document.getElementById('pn'),pp=document.getElementById('pp');
+  pn&&(pn.onclick=()=>turn(1));pp&&(pp.onclick=()=>turn(-1));
+  let id=null,x0,y0,t0,dx,lock,w,W;
+  pg.addEventListener('pointerdown',e=>{if(id!==null||(e.pointerType==='mouse'&&e.button))return;
+    w=pg.querySelector('.mush-wrap:not(.turning)');if(!w||pg.querySelector('.turning'))return;
+    id=e.pointerId;x0=e.clientX;y0=e.clientY;t0=performance.now();dx=0;lock=0;W=w.offsetWidth});
+  pg.addEventListener('pointermove',e=>{if(e.pointerId!==id)return;const mx=e.clientX-x0,my=e.clientY-y0;
+    if(!lock){if(Math.abs(mx)<10&&Math.abs(my)<10)return;lock=Math.abs(mx)>Math.abs(my)*1.2?1:-1;
+      if(lock===1){try{pg.setPointerCapture(id)}catch(_){}w.style.transition='none'}}
+    if(lock!==1)return;dx=mx;const f=dx/W;tilt(w,can(dx>0?1:-1)?f:f*.12)});
+  const end=e=>{if(e.pointerId!==id)return;id=null;if(lock!==1)return;
+    const d=dx>0?1:-1,fast=Math.abs(dx)>30&&performance.now()-t0<280;
+    if(e.type==='pointerup'&&can(d)&&(fast||Math.abs(dx)>Math.min(80,W*.22))){tilt(w,dx/W);turn(d,w)}
+    else{w.style.transition='transform .25s ease';tilt(w,0)}};
+  pg.addEventListener('pointerup',end);pg.addEventListener('pointercancel',end);
+  pg.addEventListener('click',e=>{if(lock===1){e.preventDefault();e.stopPropagation()}},true)}
 function pageHTML(p,hl){
   const sl=slots(p),short=sl.length<15;
   const ln=sl.map(x=>{
@@ -482,10 +529,9 @@ R.jawapan=()=>{
   <div id="pg" data-scroll="1"><div class="pgload">${t('loadingPage',S.view)}</div></div>
   <div class="jnav"><button class="btn ghost pgb" id="pn"${S.view>=604?' disabled':''} aria-label="${t('nextPage')}">‹</button><button class="btn" id="nx">${t('nextQ')}</button><button class="btn ghost pgb" id="pp"${S.view<=1?' disabled':''} aria-label="${t('prevPage')}">›</button></div>
   <div class="jlinks">${S.view!==z.p?`<button class="link" id="back">${t('backTo',z.p)}</button>`:''}<button class="link" id="tamat">${t('endSess')}</button></div>`;
+  pager(document.getElementById('pg'),S.view,d=>{S.view+=d;R.jawapan()});
   showPage(document.getElementById('pg'),S.view,S.gi);
   if(fx)celebrate(V.querySelector('.verdict'),ok);
-  const nav=d=>{S.view=Math.min(604,Math.max(1,S.view+d));R.jawapan()};
-  document.getElementById('pn').onclick=()=>nav(1);document.getElementById('pp').onclick=()=>nav(-1);
   document.getElementById('back')&&(document.getElementById('back').onclick=()=>{S.view=z.p;R.jawapan()});
   document.getElementById('nx').onclick=next;document.getElementById('tamat').onclick=tamat};
 
@@ -514,11 +560,12 @@ function save(){store.set('notes',notes)}
 function sorted(L=live()){return L.slice().sort((a,b)=>(gIdx(a.surah,a.ayah)-gIdx(b.surah,b.ayah)))}
 const nJuz=n=>juzOf(Q.as[gIdx(n.surah,n.ayah)]);
 const dline=n=>{const c=ndate(n.dibuat),e=ndate(n.dikemaskini);return (c?t('dCat',c):t('noDate'))+(e&&e!==c?' · '+t('dEdit',e):'')};
-let editing=false;
+let editing=false,ndView=0; // ndView: muka surat yang sedang dilihat di halaman nota (0 = muka surat ayat)
 // Detail satu nota: mushaf penuh dengan ayat berwarna, ulangan, selesai, edit, arkib.
 R.notad=()=>{
   const n=notes.find(x=>x.id===openNote);if(!n)return go('library');
   const gi=gIdx(n.surah,n.ayah),p=pageOf(Q.as[gi]),kat=n.kategori;
+  if(!ndView)ndView=p;const v=ndView;
   const uc=n.ulangan.filter(Boolean).length,ks=KAT.includes(kat)?KAT:KAT.concat(kat);
   V.innerHTML=`<button class="back" id="nd-back">‹ ${t('tabLib')}</button>
   <div class="dhead"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><div class="dht"><h1>${esc(sName(n.surah))} : ${n.ayah}</h1><p class="sub" style="margin:0">${t('pageN',p)} · <span class="katx">${esc(katName(kat))}</span></p><p class="ndate">${esc(dline(n))}</p></div>${editing?'':`<button class="btn ghost small edb" id="nd-edit">${t('editNote')}</button>`}</div>
@@ -527,11 +574,14 @@ R.notad=()=>{
    <label class="f" for="ew">${t('catatan')}</label><input type="text" id="ew" dir="auto" placeholder="${t('writeNote')}" value="${esc(n.perkataan)}">
    <div class="edbtn"><button class="btn ghost" type="button" id="ec">${t('cancel')}</button><button class="btn" type="submit">${t('saveEdit')}</button></div></form>`
   :n.perkataan?`<div class="ncat"><small>${t('catatan')}</small><span dir="auto">${esc(n.perkataan)}</span></div>`:''}
-  <div id="pg"><div class="pgload">${t('loadingPage',p)}</div></div>
+  <div id="pg"><div class="pgload">${t('loadingPage',v)}</div></div>
+  <div class="jnav"><button class="btn ghost pgb" id="pn"${v>=604?' disabled':''} aria-label="${t('nextPage')}">‹</button>${v===p?`<span class="pgnow">${t('pageN',v)}</span>`:`<button class="btn ghost" id="nd-pg">${t('backTo',p)}</button>`}<button class="btn ghost pgb" id="pp"${v<=1?' disabled':''} aria-label="${t('prevPage')}">›</button></div>
   <div class="ulrow"><div class="boxes">${n.ulangan.map((u,i)=>`<button class="box" data-i="${i}" aria-pressed="${!!u}" aria-label="${t('revN',i+1)}">${u?'✓':i+1}</button>`).join('')}</div><span id="ucn">${uc}/5</span></div>
   <div class="ndfoot"><label class="sw2"><input type="checkbox" class="tg" id="nd-done"${n.arkib?' checked':''}><span>${t('arkib')}</span></label><button class="del" id="nd-kill"${n.arkib?'':' hidden'}>${t('delForever')}</button></div>`;
-  showPage(document.getElementById('pg'),p,gi);
   const g=id=>document.getElementById(id);
+  pager(g('pg'),v,d=>{ndView=v+d;R.notad()});
+  g('nd-pg')&&(g('nd-pg').onclick=()=>{ndView=p;R.notad()});
+  showPage(g('pg'),v,gi);
   g('nd-back').onclick=()=>{editing=false;tab=n.arkib?'arkib':'semua';go('library')};
   g('nd-edit')&&(g('nd-edit').onclick=()=>{editing=true;R.notad();const w=g('ew');w&&w.focus()});
   if(editing){g('ec').onclick=()=>{editing=false;R.notad()};
@@ -553,7 +603,7 @@ function fMatch(n){
   return true}
 const noteCard=(n,sub)=>{const gi=gIdx(n.surah,n.ayah),uc=n.ulangan.filter(Boolean).length;
   return `<div class="note${n.arkib?' ark':''}"><div class="nrow"><button class="open" data-open="${n.id}"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><span class="t"><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="aw" lang="ar">${ayHead(gi)}</span><span class="kl"><em class="kat">${esc(katName(n.kategori))}</em><em class="dt">${esc(sub)}</em></span><span class="ub" aria-label="${t('revOf5',uc)}">${n.ulangan.map(u=>`<i${u?' class="on"':''}></i>`).join('')}<em>${uc}/5</em></span></span></button><label class="ck" aria-label="${n.arkib?t('unArk'):t('markDone')}"><input type="checkbox" class="rk" data-done="${n.id}"${n.arkib?' checked':''}></label></div></div>`};
-function bindOpen(){V.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openNote=b.dataset.open;editing=false;go('notad')})}
+function bindOpen(){V.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openNote=b.dataset.open;editing=false;ndView=0;go('notad')})}
 
 R.library=()=>{
   if(tab!=='arkib')tab='semua';
