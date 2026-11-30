@@ -508,3 +508,5 @@ input[type=date]{position:relative}
 .del.arc{color:var(--muted);font-weight:600}
 .arkf{display:grid;gap:2px;margin:0 0 8px;padding:12px 14px 6px}.arkf p{margin:0 0 10px;font-size:14px;color:var(--muted)}.arkf .del{margin:0 auto;padding:10px 16px}
 .arkl{margin-top:14px;border:1px solid var(--line);border-radius:18px;background:var(--surf)}
+.note.going{opacity:0;transform:translateX(24px);transition:opacity .25s,transform .25s}
+.segrow .seg{grid-template-columns:repeat(2,1fr)}
