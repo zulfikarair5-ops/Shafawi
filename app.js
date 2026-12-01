@@ -38,7 +38,7 @@ const TX={
   savingN:(n,t)=>`Menyimpan… ${n}/${t}`,failN:n=>`${n} fail gagal. Tekan untuk cuba lagi`,allSaved:'Semua muka surat disimpan ✓',
   score:'Skor',progSub:'Rekod setiap sesi uji anda',noHist:'Belum ada sesi',noHistSub:'Tamatkan satu sesi Tebuk Ayat dan skornya akan direkod di sini.',quote:'Murajaah itu amanah, masyi itu satu anugerah.',ptsM:n=>`+${n} markah`,ruleTxt:'Setiap soalan 2 markah: surah betul 1 markah, kedudukan betul 1 markah.',ptsN:n=>`+${n}`,
   sumTitle:'Sesi tamat',sumPts:(a,b,n)=>`${a}/${b} markah · ${n} soalan`,sumSurah:'Surah',sumPos:'Kedudukan',
-  grade:['Mumtaz','Jayyid Jiddan','Jayyid','Maqbul'],keepGoing:'Teruskan usaha',wrongT:'Ayat untuk diulang',wrongS:'Surah salah',wrongP:'Kedudukan salah',
+  grade:['Mumtaz','Jayyid Jiddan','Jayyid','Maqbul'],keepGoing:'Teruskan usaha',wrongT:'Ayat untuk diulang',wrongS:'Surah salah',wrongP:'Kedudukan salah',tapWr:'Tekan ayat untuk lihat kedudukannya dalam mushaf.',backSum:'Sesi tamat',
   saveWrong:n=>`Simpan ${n} ayat ke Catatan`,savedWrong:n=>`${n} ayat disimpan ke Catatan`,allSavedW:'Sudah disimpan ke Catatan ✓',newSess:'Sesi baharu',toHome:'Ke Utama',bothWrong:'Surah dan kedudukan salah',
   progT:'Perkembangan 7 hari',avgN:n=>`Purata ${n}%`,histT:'Sesi lepas',chartAria:'Peratus skor setiap hari, 7 hari lepas',
   days:['Ahad','Isnin','Selasa','Rabu','Khamis','Jumaat','Sabtu'],dayS:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'],mon:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'],today:'Hari ini',nSess:n=>`${n} sesi`,qs:n=>`${n} soalan`,
@@ -77,7 +77,7 @@ const TX={
   savingN:(n,t)=>`Saving… ${n}/${t}`,failN:n=>`${n} files failed. Tap to try again`,allSaved:'All pages saved ✓',
   score:'Score',progSub:'A record of every test session',noHist:'No sessions yet',noHistSub:'Finish an Ayah Test session and its score will be recorded here.',quote:'Muraja\'ah is a trust; fluent recitation is a gift.',ptsM:n=>`+${n} pt`,ruleTxt:'Each question is worth 2 points: 1 for the correct surah, 1 for the correct position.',ptsN:n=>`+${n}`,
   sumTitle:'Session complete',sumPts:(a,b,n)=>`${a}/${b} points · ${n} questions`,sumSurah:'Surah',sumPos:'Position',
-  grade:['Mumtaz','Jayyid Jiddan','Jayyid','Maqbul'],keepGoing:'Keep going',wrongT:'Ayahs to revise',wrongS:'Wrong surah',wrongP:'Wrong position',
+  grade:['Mumtaz','Jayyid Jiddan','Jayyid','Maqbul'],keepGoing:'Keep going',wrongT:'Ayahs to revise',wrongS:'Wrong surah',wrongP:'Wrong position',tapWr:'Tap an ayah to see where it sits in the mushaf.',backSum:'Session complete',
   saveWrong:n=>`Save ${n} ayahs to Notes`,savedWrong:n=>`${n} ayahs saved to Notes`,allSavedW:'Saved to Notes ✓',newSess:'New session',toHome:'Go to Home',bothWrong:'Surah and position both wrong',
   progT:'Last 7 days',avgN:n=>`Average ${n}%`,histT:'Past sessions',chartAria:'Score percentage per day, last 7 days',
   days:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'],dayS:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],mon:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'],today:'Today',nSess:n=>`${n} sessions`,qs:n=>`${n} questions`,
@@ -399,12 +399,30 @@ R.ringkasan=()=>{
   <p class="rule">${t('ruleTxt')}</p>
   <figure class="quote">${ORN}<blockquote>${t('quote')}</blockquote></figure>
   ${L.wrong.length?`<div class="sect">${t('wrongT')}<span>${L.wrong.length}</span></div>
-  <div class="group">${L.wrong.map(w=>`<div class="grow wr"><span><b>${esc(ref(w.gi))}</b><span class="aw" lang="ar">${ayHead(w.gi)}</span></span><span class="wt">${!w.s?`<em class="mk no">${t('wrongS')}</em>`:''}${!w.p?`<em class="mk no">${t('wrongP')}</em>`:''}</span></div>`).join('')}</div>
+  <div class="group">${L.wrong.map((w,i)=>`<button class="grow wr" data-wi="${i}"><span><b>${esc(ref(w.gi))}</b><span class="aw" lang="ar">${ayHead(w.gi)}</span></span><span class="wt">${!w.s?`<em class="mk no">${t('wrongS')}</em>`:''}${!w.p?`<em class="mk no">${t('wrongP')}</em>`:''}</span><em class="chev" aria-hidden="true">›</em></button>`).join('')}</div><p class="tapwr">${t('tapWr')}</p>
   <button class="btn" id="svw" style="margin-top:14px"${W.length?'':' disabled'}>${W.length?t('saveWrong',W.length):t('allSavedW')}</button>`:''}
   <div style="display:grid;gap:4px;margin-top:10px"><button class="btn ${L.wrong.length?'ghost':''}" data-go="mod">${t('newSess')}</button><button class="link" data-go="home" style="justify-self:center">${t('toHome')}</button></div>`;
+  V.querySelectorAll('[data-wi]').forEach(b=>b.onclick=()=>{sumY=scrollY;wrView={gi:L.wrong[+b.dataset.wi].gi,v:0};go('ayatv')});
+  if(sumY){const y=sumY;sumY=0;requestAnimationFrame(()=>scrollTo(0,y))}
   const sv=document.getElementById('svw');sv&&(sv.onclick=()=>{const now=new Date().toISOString();
     W.forEach((w,i)=>{const a=notes.find(n=>n.arkib&&gIdx(n.surah,n.ayah)===w.gi);if(a){setArk(a,false);return}notes.push({id:Date.now().toString(36)+i+Math.random().toString(36).slice(2,5),surah:surOf(w.gi),ayah:ayNo(w.gi),kategori:w.s?'Salah kedudukan':'Salah teka surah',lain:'',perkataan:!w.s&&!w.p?t('bothWrong'):'',ulangan:[0,0,0,0,0],selesai:false,dibuat:now})});
     save();toast(t('savedWrong',W.length));R.ringkasan()})};
+
+// Mushaf penuh untuk ayat yang salah dari halaman Sesi tamat, supaya nampak kedudukan sebenar ayat itu.
+let wrView=null,sumY=0;
+R.ayatv=()=>{
+  if(!wrView||!LAST)return go(LAST?'ringkasan':'home');
+  const gi=wrView.gi,z=zoneOf(gi),p=z.p;if(!wrView.v)wrView.v=p;const v=wrView.v;
+  const pos=`${z.side==='R'?t('right'):t('left')}, ${z.half==='T'?t('topL'):z.half==='B'?t('bottomL'):t('mid')}`;
+  V.innerHTML=`<button class="back" id="av-back">‹ ${t('backSum')}</button>
+  <div class="dhead"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><div class="dht"><h1>${esc(sName(surOf(gi)))} : ${ayNo(gi)}</h1><p class="sub" style="margin:0">${t('pageN',p)} · ${pos}</p></div></div>
+  <div id="pg"><div class="pgload">${t('loadingPage',v)}</div></div>
+  <div class="jnav"><button class="btn ghost pgb" id="pn"${v>=604?' disabled':''} aria-label="${t('nextPage')}">‹</button>${v===p?`<span class="pgnow">${t('pageN',v)}</span>`:`<button class="btn ghost" id="av-pg">${t('backTo',p)}</button>`}<button class="btn ghost pgb" id="pp"${v<=1?' disabled':''} aria-label="${t('prevPage')}">›</button></div>`;
+  const g=id=>document.getElementById(id);
+  pager(g('pg'),v,gi,d=>{wrView.v=v+d;R.ayatv()});
+  g('av-pg')&&(g('av-pg').onclick=()=>{wrView.v=p;R.ayatv()});
+  showPage(g('pg'),v,gi);
+  g('av-back').onclick=()=>go('ringkasan')};
 
 const MODES=['rawak','juz','surah','julat','maqra','awalsurah','nota'];
 R.mod=()=>{
@@ -683,7 +701,7 @@ function go(r){if(location.hash==='#'+r)render();else location.hash=r}
 function render(){if(!Q)return;const r=(location.hash||'#home').slice(1);(R[r]||R.home)();markTab(R[r]?r:'home');window.scrollTo(0,0)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b){e.preventDefault();go(b.dataset.go)}});
 document.querySelectorAll('[data-tab-go]').forEach(b=>b.onclick=()=>{const t=b.dataset.tabGo;go(t==='uji'?(S?'soalan':'mod'):t)});
-const TABOF={home:'home',ringkasan:'uji',mod:'uji',soalan:'uji',surah:'uji',teka:'uji',jawapan:'uji',nota:'library',notad:'library',library:'library',pencapaian:'pencapaian'};
+const TABOF={home:'home',ringkasan:'uji',mod:'uji',soalan:'uji',surah:'uji',teka:'uji',jawapan:'uji',ayatv:'uji',nota:'library',notad:'library',library:'library',pencapaian:'pencapaian'};
 function markTab(r){const t=TABOF[r]||'home';document.querySelectorAll('[data-tab-go]').forEach(b=>b.dataset.tabGo===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))}
 document.getElementById('brand').onclick=()=>go('home');
 addEventListener('hashchange',render);
