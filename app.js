@@ -26,7 +26,7 @@ const TX={
   surOk:'Masyallah mumtaz. Jawapan anda betul',surNo:'Jawapan anda salah. Teruskan murajaah',surAns:n=>`Jawapannya Surah ${n}`,idSurah:'Kenal Pasti Surah',whichSurah:'Ayat ini daripada surah apa?',idPos:'Kenal Pasti Kedudukan Ayat',checkSurah:'Semak surah',
   top:'Atas',bottom:'Bawah',checkPos:'Semak kedudukan',posTipQ:'Bagaimana aplikasi mengenal pasti jawapan?',posTipA:'Aplikasi melihat perkataan pertama dalam ayat di atas berada pada baris ke berapa.',
   posOk:'Masyallah mumtaz. Jawapan anda betul',posNo:'Jawapan anda salah. Teruskan murajaah',pg:n=>'ms '+n,right:'kanan',left:'kiri',topL:'atas',bottomL:'bawah',mid:'tengah',
-  loadingPage:n=>`Memuatkan muka surat ${n}…`,nextPage:'Muka surat selepas',prevPage:'Muka surat sebelum',nextQ:'Soalan seterusnya',backTo:n=>`Kembali ke ms ${n}`,
+  loadingPage:n=>`Memuatkan muka surat ${n}…`,nextPage:'Muka surat selepas',prevPage:'Muka surat sebelum',nextQ:'Soalan seterusnya',backTo:n=>`Kembali ke ms ${n}`,pgInJuz:(a,b)=>`${a} / ${b}`,
   noteHint:'Catat ayat yang perlu diulang.',ayah:'Ayat',katLbl:'Kategori catatan',catatan:'Catatan',writeNote:'Tulis catatan',saveNote:'Simpan nota',saved:r=>`Nota ${r} disimpan`,
   kat:{'Salah teka surah':'Salah teka surah','Salah kedudukan':'Salah kedudukan','Ayat Mutasyabihat':'Ayat','Perkataan':'Perkataan','Kepala ayat':'Kepala ayat','Kepala muka surat':'Kepala muka surat'},
   pageN:n=>'Muka surat '+n,revN:n=>'Ulangan '+n,doneT:'Selesai',tapDel:'Tekan lagi untuk padam',delNote:'Padam nota',
@@ -65,7 +65,7 @@ const TX={
   surOk:'Masha Allah, mumtaz! Your answer is correct',surNo:'Your answer is wrong. Keep up your muraja\'ah',surAns:n=>`The answer is Surah ${n}`,idSurah:'Identify the Surah',whichSurah:'Which surah is this ayah from?',idPos:'Identify Ayah Position',checkSurah:'Check surah',
   top:'Top',bottom:'Bottom',checkPos:'Check position',posTipQ:'How does the app check the answer?',posTipA:'The app looks at which line the first word of the ayah above is on.',
   posOk:'Masha Allah, mumtaz! Your answer is correct',posNo:'Your answer is wrong. Keep up your muraja\'ah',pg:n=>'p. '+n,right:'right',left:'left',topL:'top',bottomL:'bottom',mid:'middle',
-  loadingPage:n=>`Loading page ${n}…`,nextPage:'Next page',prevPage:'Previous page',nextQ:'Next question',backTo:n=>`Back to p. ${n}`,
+  loadingPage:n=>`Loading page ${n}…`,nextPage:'Next page',prevPage:'Previous page',nextQ:'Next question',backTo:n=>`Back to p. ${n}`,pgInJuz:(a,b)=>`${a} / ${b}`,
   noteHint:'Note down ayahs that need revising.',ayah:'Ayah',katLbl:'Note category',catatan:'Note',writeNote:'Write a note',saveNote:'Save note',saved:r=>`Note ${r} saved`,
   kat:{'Salah teka surah':'Wrong surah','Salah kedudukan':'Wrong position','Ayat Mutasyabihat':'Ayah','Perkataan':'Word','Kepala ayat':'Start of ayah','Kepala muka surat':'Start of page'},
   pageN:n=>'Page '+n,revN:n=>'Revision '+n,doneT:'Done',tapDel:'Tap again to delete',delNote:'Delete note',
@@ -155,6 +155,8 @@ applyTheme();applyLang();
 const nWords=()=>Q.w.length;
 const pageOf=pos=>ub(Q.ps,pos);
 const juzOf=pos=>ub(Q.js,pos);
+// Muka surat ke berapa dalam juzuknya (Mushaf Madinah: juzuk bermula di atas muka surat).
+function pjTxt(p){const j=juzOf(Q.ps[p-1]),a=pageOf(Q.js[j-1]),b=j<30?pageOf(Q.js[j])-1:604;return t('pgInJuz',p-a+1,b-a+1)}
 const surOf=gi=>ub(FA,gi);
 const ayNo=gi=>gi-FA[surOf(gi)-1]+1;
 const gIdx=(s,a)=>FA[s-1]+a-1;
@@ -211,7 +213,7 @@ function glyphHTML(p,gi){
 function frameHTML(p,rows,short){
   const s=surOf(ub(Q.as,Q.ps[p-1])-1);
   const side=p%2?'r':'l';
-  return `<div class="mush-wrap${short?' short':''}"><div class="mushaf ${side}" aria-label="${side==='r'?t('pageRight'):t('pageLeft')}"><i class="spine"></i><i class="edge"></i><div class="phead"><span>${t('juzN',juzOf(Q.ps[p-1]))}</span><span class="ar" lang="ar">${esc(Q.s[s-1][0])}</span></div><div class="lines">${rows}</div><div class="pfoot"><span>${p}</span></div></div></div>`}
+  return `<div class="mush-wrap${short?' short':''}"><div class="mushaf ${side}" aria-label="${side==='r'?t('pageRight'):t('pageLeft')}"><i class="spine"></i><i class="edge"></i><div class="phead"><span>${t('juzN',juzOf(Q.ps[p-1]))}</span><span class="pj">${pjTxt(p)}</span><span class="ar" lang="ar">${esc(Q.s[s-1][0])}</span></div><div class="lines">${rows}</div><div class="pfoot"><span>${p}</span></div></div></div>`}
 async function showPage(el,p,gi){
   const tok=el.dataset.tok=String(Math.random());
   let html=null;
