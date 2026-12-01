@@ -368,6 +368,9 @@ header{padding-bottom:8px}
 .jnav .pgnow,.jnav #nd-pg{flex:1}.jnav .pgnow{display:grid;place-items:center;font-size:14px;font-weight:700;color:var(--muted)}
 /* Selak muka surat: leret mendatar di mushaf, tatal menegak kekal biasa */
 #pg{position:relative;touch-action:pan-y pinch-zoom}
+/* Muka surat jiran dan muka surat yang ditarik keluar skrin mesti dipotong di sini. Tanpa ini halaman jadi lebih lebar
+   semasa leret: iPhone tatal/zum halaman (leret ke kanan tersekat-sekat, leret ke kiri zum keluar). */
+main{overflow-x:clip}
 .mush-wrap{will-change:transform}
 #pg>.nbpg{position:absolute;top:0;left:0;right:0;pointer-events:none;will-change:transform}
 .dhead{margin:0 0 8px}.ncat{margin:0 0 6px;padding:6px 12px}.ncat span{font-size:19px;line-height:1.6}
