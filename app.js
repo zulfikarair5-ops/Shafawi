@@ -262,6 +262,8 @@ function pager(pg,cur,gi,nav){
     if(e.type==='pointerup'&&can(d)&&(fast||Math.abs(dx)>Math.min(80,W*.22)))turn(d);
     else move(w,can(d)?d:0,0,true)};
   pg.addEventListener('pointerup',end);pg.addEventListener('pointercancel',end);
+  // Sekali leretan dikunci mendatar, halang iPhone tatal menegak serentak (muka surat bergoyang atas-bawah).
+  pg.addEventListener('touchmove',e=>{if(lock===1&&e.cancelable)e.preventDefault()},{passive:false});
   pg.addEventListener('click',e=>{if(lock===1){e.preventDefault();e.stopPropagation()}},true)}
 function pageHTML(p,hl){
   const sl=slots(p),short=sl.length<15;
