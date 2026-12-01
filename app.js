@@ -220,6 +220,7 @@ async function showPage(el,p,gi){
   if(M){const ok=await Promise.all(pageFonts(p).map(qfont));if(ok.every(Boolean))html=glyphHTML(p,gi)}
   if(el.dataset.tok!==tok)return;
   el.innerHTML=html||pageHTML(p,rng(gi));fitPage(el);
+  if(keepY!=null){scrollTo(0,keepY);keepY=null}
   // Muat awal fon muka surat jiran supaya selakan seterusnya terus siap.
   if(M)[p-1,p+1].forEach(q=>{if(q>=1&&q<=604)pageFonts(q).forEach(qfont)})}
 
@@ -228,6 +229,9 @@ async function showPage(el,p,gi){
    (sama dengan butang ‹ di kiri = selepas, › di kanan = sebelum).
    Muka surat bergerak ke tepi dan muka surat jiran masuk dari sisi bertentangan. */
 const RM=matchMedia('(prefers-reduced-motion: reduce)'),GAP=16;
+// keepY: kedudukan tatal semasa selak muka surat. Lukisan semula tidak boleh menatal skrin
+// (dulu: skrin terlompat ke ayat berwarna atau ke atas bila tinggi muka surat berubah).
+let keepY=null;
 let slideIn=null; // muka surat jiran yang sudah siap, dipakai terus oleh lukisan seterusnya
 const nbHTML=(p,gi)=>M&&pageFonts(p).every(f=>fontOK.has(f))?glyphHTML(p,gi):pageHTML(p,rng(gi));
 // Pasang butang ‹ › dan leretan pada #pg. cur = muka surat sekarang, nav(d) lukis semula di cur+d.
@@ -243,10 +247,10 @@ function pager(pg,cur,gi,nav){
     w.style.transition=tr;w.style.transform=x?`translateX(${x}px)`:'';
     if(d&&nb[d]){nb[d].style.transition=tr;nb[d].style.transform=`translateX(calc(${off(d)*100}% + ${off(d)*GAP+x}px))`}};
   const turn=d=>{if(!can(d)||busy)return;const w=curEl();
-    if(!w||RM.matches)return nav(d);
+    if(!w||RM.matches){keepY=scrollY;nav(d);scrollTo(0,keepY);return}
     busy=true;const e=mk(d),W=pg.offsetWidth;e.offsetWidth;
     move(w,d,-off(d)*(W+GAP),true);
-    let done=false;const fin=()=>{if(done)return;done=true;slideIn=e.querySelector('.mush-wrap');nav(d)};
+    let done=false;const fin=()=>{if(done)return;done=true;slideIn=e.querySelector('.mush-wrap');keepY=scrollY;nav(d);scrollTo(0,keepY)};
     e.addEventListener('transitionend',fin,{once:true});setTimeout(fin,450)};
   const pn=document.getElementById('pn'),pp=document.getElementById('pp');
   pn&&(pn.onclick=()=>turn(1));pp&&(pp.onclick=()=>turn(-1));
@@ -280,13 +284,13 @@ function fitPage(root){
   if(L.querySelector('.q')){ // QCF4 glyph lines: natural spacing, each full line scaled a hair to the exact width
     const W=L.clientWidth;L.style.setProperty('--fs',(W/16.3)+'px');
     L.querySelectorAll('.ln.q .in').forEach(el=>{el.style.transform='';const n=el.offsetWidth;el.style.transform=n>W*.82?`scaleX(${W/n})`:''});
-    const hl=L.querySelector('.h');if(hl&&root.dataset.scroll)hl.scrollIntoView({block:'center',behavior:'instant'});return}
+    const hl=L.querySelector('.h');if(hl&&root.dataset.scroll&&keepY==null)hl.scrollIntoView({block:'center',behavior:'instant'});return}
   const W=L.clientWidth,short=!!root.querySelector('.short'),q=!!L.querySelector('.q');let fs=W/(q?17:21.5);L.style.setProperty('--fs',fs+'px');
   const t=[...L.querySelectorAll('.ln.t')];t.forEach(l=>l.classList.add('measure'));
   let mx=0;const nat=t.map(l=>{const w=l.scrollWidth;mx=Math.max(mx,w);return w});
   const k=Math.min(1,(W*.985)/mx);fs*=k;L.style.setProperty('--fs',fs+'px');
   t.forEach((l,i)=>{l.classList.remove('measure');if(short||nat[i]*k<W*(q?.8:.55))l.classList.add('c')});
-  const hl=L.querySelector('.h');if(hl&&root.dataset.scroll)hl.scrollIntoView({block:'center',behavior:'instant'})}
+  const hl=L.querySelector('.h');if(hl&&root.dataset.scroll&&keepY==null)hl.scrollIntoView({block:'center',behavior:'instant'})}
 
 /* ---------- rehal illustration (original) ---------- */
 function rehal(){
