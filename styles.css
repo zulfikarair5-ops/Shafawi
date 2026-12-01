@@ -158,12 +158,13 @@ select{background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),
 .pfoot{display:flex;justify-content:center;font-size:12px;color:var(--muted);padding-top:5px;font-weight:700}
 .pfoot span{min-width:2.4em;text-align:center;padding:1px 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--gold) 45%,transparent)}
 /* Tanda muka kiri/kanan: lipatan tulang buku di tepi dalam, lapisan helaian di tepi luar */
-.mushaf .spine{position:absolute;top:0;bottom:0;width:22px;pointer-events:none}
+/* Tanda kanan/kiri (pengguna, 1 Dis): hanya garis tepi helaian di sebelah luar; tiada tulang di sebelah dalam. */
+.mushaf .spine{display:none}
 .mushaf.r .spine{left:0;border-radius:10px 0 0 10px;border-left:3px solid color-mix(in srgb,var(--gold) 85%,transparent);background:linear-gradient(90deg,rgba(13,39,28,.2),transparent)}
 .mushaf.l .spine{right:0;border-radius:0 10px 10px 0;border-right:3px solid color-mix(in srgb,var(--gold) 85%,transparent);background:linear-gradient(270deg,rgba(13,39,28,.2),transparent)}
-.mushaf .edge{position:absolute;top:8px;bottom:8px;width:6px;pointer-events:none;background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--gold) 70%,transparent) 0 1px,transparent 1px 2.5px)}
-.mushaf.r .edge{right:-6px;border-radius:0 3px 3px 0}
-.mushaf.l .edge{left:-6px;border-radius:3px 0 0 3px}
+.mushaf .edge{position:absolute;top:6px;bottom:6px;width:9px;pointer-events:none;background:repeating-linear-gradient(90deg,var(--paper) 0 2px,color-mix(in srgb,var(--gold) 70%,var(--paper)) 2px 3px);border:1px solid color-mix(in srgb,var(--gold) 70%,transparent)}
+.mushaf.r .edge{right:-9px;border-left:0;border-radius:0 4px 4px 0}
+.mushaf.l .edge{left:-9px;border-right:0;border-radius:4px 0 0 4px}
 .pnav{display:flex;gap:8px;margin:12px 0}
 .pnav .btn{flex:1;font-size:14px;padding:0 10px}
 /* notes */
@@ -371,7 +372,7 @@ header{padding-bottom:8px}
 #pg{position:relative;touch-action:pan-y pinch-zoom}
 /* Muka surat jiran dan muka surat yang ditarik keluar skrin mesti dipotong di sini. Tanpa ini halaman jadi lebih lebar
    semasa leret: iPhone tatal/zum halaman (leret ke kanan tersekat-sekat, leret ke kiri zum keluar). */
-main{overflow-x:clip}
+.app{overflow-x:clip} /* bukan main: main ada jarak tepi 18px, garis tepi helaian (.edge) akan terpotong */
 .mush-wrap{will-change:transform}
 #pg>.nbpg{position:absolute;top:0;left:0;right:0;pointer-events:none;will-change:transform}
 .dhead{margin:0 0 8px}.ncat{margin:0 0 6px;padding:6px 12px}.ncat span{font-size:19px;line-height:1.6}
