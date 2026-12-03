@@ -21,9 +21,11 @@ Direka untuk iPhone (Safari), boleh ditambah ke Skrin Utama dan berfungsi tanpa 
 | `sw.js` | Service worker untuk mod luar talian |
 | `manifest.webmanifest`, `icons/` | Ikon dan tetapan Skrin Utama |
 | `data/quran.json` | Teks Rasm Uthmani + susun atur muka surat, baris, ayat, juzuk |
-| `data/mushaf.json` | Kod glyph setiap baris untuk fon QCF4 (paparan mushaf) |
+| `data/mushaf.json` | Kod glyph setiap baris untuk fon QCF V1 (paparan mushaf, susunan 1405H) |
+| `data/qcf1/` | Fon muka surat KFGQPC QCF V1 (`QCF_P001`–`QCF_P604`) |
 | `data/hafs.ttf` | Fon KFGQPC HAFS Uthmanic Script |
-| `scripts/build_qcf.py` | Jana `data/mushaf.json` daripada data halaman pakej `quran-qcf4` |
+| `scripts/build_qcf1.py` | Jana `data/mushaf.json` (QCF V1, susunan 1405H) dan kemas kini baris/muka surat dalam `data/quran.json` |
+| `scripts/build_qcf.py` | (lama) Jana `data/mushaf.json` daripada pakej `quran-qcf4` (susunan 1441H) |
 | `scripts/build_data.py` | Jana `data/quran.json` daripada `hafs.json` pakej `@quran.ws/text` |
 
 Nota disimpan dalam `localStorage` pelayar (kunci `thebook.notes`). Tiada pelayan, tiada akaun.
@@ -44,5 +46,5 @@ Bila mengubah fail app, naikkan `VERSION` dalam `sw.js` supaya telefon ambil ver
 
 - Teks Quran, susun atur Mushaf Madinah 604 muka surat 15 baris, dan fon: King Fahd Glorious Quran Printing Complex (KFGQPC), riwayat Hafs, diambil melalui dataset [quran-text](https://github.com/quran-ws/quran-text) (pakej npm `@quran.ws/text` 0.1.0, lesen CC BY 4.0). Susunan baris disahkan terhadap `hafsData_v2-0.csv` KFGQPC.
 - Baris nama surah dan basmalah tidak ada dalam data; app menambahnya (setiap surah kecuali Al-Fatihah dan At-Taubah ada basmalah). Semua muka surat 3 hingga 604 genap 15 baris.
-- Paparan muka surat mushaf menggunakan fon KFGQPC QCF4 (Mushaf Madinah 1441H, khat Uthman Taha), dimuat dari jsDelivr (pakej npm `quran-qcf4` 1.1.0) dan disimpan oleh service worker untuk luar talian. Fon ini hak cipta KFGQPC dan tidak disimpan dalam repo ini; data glyph halaman berlesen MIT. Susunan baris QCF4 disemak sama dengan data teks untuk kesemua 6236 ayat. Jika fon tidak dapat dimuat, app guna fon HAFS sebagai ganti.
+- Paparan muka surat mushaf menggunakan fon KFGQPC QCF V1 (Mushaf Madinah 1405H, sama susunan dengan kebanyakan mushaf cetakan dan app Muslim), daripada [qpc-fonts](https://github.com/mustafa0x/qpc-fonts) (fail woff2 asal, tidak diubah), dihoskan dalam `data/qcf1/` dan disimpan oleh service worker untuk luar talian. Fon ini hak cipta KFGQPC, percuma untuk diguna. Pecahan baris 1405H daripada pakej npm `quran-madina-html` 2.2.2. Susun atur baris dan muka surat dalam `data/quran.json` dijana semula ikut 1405H supaya jawapan kedudukan sama dengan paparan. Bingkai nama surah guna fon QCF4 QBSML (jsDelivr, `quran-qcf4` 1.1.0). Jika fon tidak dapat dimuat, app guna fon HAFS sebagai ganti.
 - Ilustrasi rehal dan ikon dilukis khas untuk app ini.
