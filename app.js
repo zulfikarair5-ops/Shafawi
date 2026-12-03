@@ -287,8 +287,14 @@ function pageHTML(p,hl){
 function fitPage(root){
   const L=root.querySelector('.lines');if(!L)return;
   if(L.querySelector('.q')){ // QCF glyph lines: natural spacing, each full line scaled a hair to the exact width
-    const W=L.clientWidth;L.style.setProperty('--fs',(W/16.3)+'px');
-    L.querySelectorAll('.ln.q .in').forEach(el=>{el.style.transform='';const n=el.offsetWidth;el.style.transform=n>W*.82?`scaleX(${W/n})`:''});
+    // Saiz fon ikut muka surat: lebar asli baris penuh dipadankan dengan lebar ruang, supaya glyph tidak diregang.
+    const W=L.clientWidth,ins=[...L.querySelectorAll('.ln.q .in')];let fs=W/16.3;L.style.setProperty('--fs',fs+'px');
+    ins.forEach(el=>el.style.transform='');
+    const nat=ins.map(el=>el.offsetWidth).filter(n=>n>W*.82).sort((a,b)=>a-b);
+    if(nat.length){fs*=Math.min(1.3,Math.max(.8,W/nat[nat.length>>1]));L.style.setProperty('--fs',fs+'px')}
+    // Baris hampir penuh: regang sedikit. Baris yang jauh lebih pendek (contoh juzuk 30): jarakkan perkataan, jangan regang glyph.
+    ins.forEach(el=>{el.classList.remove('j');el.style.width='';const n=el.offsetWidth;
+      if(n>W*.82&&n<W*.97){el.classList.add('j');el.style.width=W+'px'}else el.style.transform=n>W*.82?`scaleX(${W/n})`:''});
     const hl=L.querySelector('.h');if(hl&&root.dataset.scroll&&keepY==null)hl.scrollIntoView({block:'center',behavior:'instant'});return}
   const W=L.clientWidth,short=!!root.querySelector('.short'),q=!!L.querySelector('.q');let fs=W/(q?17:21.5);L.style.setProperty('--fs',fs+'px');
   const t=[...L.querySelectorAll('.ln.t')];t.forEach(l=>l.classList.add('measure'));

@@ -34,7 +34,8 @@ for j in range(1,31):
       elif a==1:
         if t: lines[p][l]=('b',s)
       else:
-        gi=FA[s-1]+a-2;n=len(t.split());lines[p].setdefault(l,[]).append((gi,n));TT[gi]+=n
+        gi=FA[s-1]+a-2;n=len(t.split());TT[gi]+=n
+        lines[p].setdefault(l,[]).append((gi,n))
 fonts=[];fi={}
 def F(n):
   if n not in fi: fi[n]=len(fonts);fonts.append(n)
@@ -65,13 +66,17 @@ def layout(p,choice):
     res.append((l,segs))
   return res,amb
 def widths(res): return [sum(sum(VW[gi][st:e]) for gi,st,e in segs) for l,segs in res if isinstance(segs,list)]
+# Nota: awalan muka surat dalam mushaf.txt untuk 83:35-36 ialah 588, tetapi kod glyphnya milik fon QCF_P589
+# (sama dengan data baris), jadi muka surat setiap ayat diambil dari data baris, bukan dari mushaf.txt.
 pages=[];ls=[];ps=[];hp=[0]*114
 for p in range(1,605):
   res,amb=layout(p,{})
   if amb:
     best=None
     for combo in itertools.product([0,1],repeat=len(amb)):
-      r2,_=layout(p,dict(zip(amb,combo)));w=widths(r2);tgt=statistics.median(w);sc=sum(abs(x-tgt) for x in w[:-1])
+      r2,_=layout(p,dict(zip(amb,combo)));w=widths(r2);tgt=statistics.median(w)
+      # Baris tidak boleh lebih panjang dari baris penuh; baris selain terakhir sepatutnya penuh.
+      sc=5*sum(max(0,x-tgt*1.005) for x in w)+sum(abs(x-tgt) for x in w[:-1])
       if best is None or sc<best[0]: best=(sc,r2)
     res=best[1]
   out=[];font=F(f'QCF_P{p:03d}')
