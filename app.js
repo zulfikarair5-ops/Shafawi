@@ -169,7 +169,10 @@ function ayText(gi){const [a,b]=rng(gi);return esc(Q.w.slice(a,b+1).join(' '))+'
 function slots(p){
   const a=Q.ps[p-1],b=p<604?Q.ps[p]:nWords();
   const ls=Q.ls.filter(x=>x>=a&&x<b),out=[];
-  ls.forEach((L,i)=>{const si=Q.ss.indexOf(L);if(si>=0){out.push({t:'h',s:si+1});if(si!==0&&si!==8)out.push({t:'b'})}out.push({t:'l',a:L,b:(i+1<ls.length?ls[i+1]:b)-1})});
+  // Susunan 1405H: kadang-kadang nama surah di baris akhir muka surat, basmalah dan ayat 1 di muka surat berikutnya (Q.hp = muka surat nama surah).
+  const hp=si=>Q.hp?Q.hp[si]:pageOf(Q.ss[si]);
+  ls.forEach((L,i)=>{const si=Q.ss.indexOf(L);if(si>=0){if(hp(si)===p)out.push({t:'h',s:si+1});if(si!==0&&si!==8)out.push({t:'b'})}out.push({t:'l',a:L,b:(i+1<ls.length?ls[i+1]:b)-1})});
+  Q.ss.forEach((x,si)=>{if(hp(si)===p&&!(x>=a&&x<b))out.push({t:'h',s:si+1})});
   return out}
 function zoneOf(gi){const p=pageOf(Q.as[gi]),sl=slots(p),st=Q.as[gi];
   const idx=sl.findIndex(x=>x.t==='l'&&st>=x.a&&st<=x.b),mid=(sl.length-1)/2;
@@ -193,11 +196,13 @@ function hijriYMD(d){const day=Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()
 function hijri(d=new Date()){const h=hijriYMD(d);return h?`${h.d} ${TX.ms.hMon[h.m-1]} ${h.y}H`:''}
 
 /* ---------- mushaf page ---------- */
-// Glyph rendering with the KFGQPC QCF4 (1441H) fonts, loaded from jsDelivr and cached offline by sw.js.
+// Glyph rendering with the KFGQPC QCF V1 page fonts (Mushaf Madinah 1405H layout, data/qcf1/), cached offline by sw.js.
+// Surah name frames still use the QCF4 QBSML font from jsDelivr.
 const QCF_CDN='https://cdn.jsdelivr.net/npm/quran-qcf4@1.1.0/fonts-woff2/';
+const fontURL=n=>n.startsWith('QCF_P')?`data/qcf1/${n}.woff2`:`${QCF_CDN}${n}${n.includes('Hafs')?'_W':''}.woff2`;
 let M=null;const fontState={},fontOK=new Set();
 function qfont(name){
-  if(!fontState[name]){const ff=new FontFace(name,`url(${QCF_CDN}${name}${name.includes('Hafs')?'_W':''}.woff2)`,{display:'block'});
+  if(!fontState[name]){const ff=new FontFace(name,`url(${fontURL(name)})`,{display:'block'});
     fontState[name]=Promise.race([ff.load().then(f=>{document.fonts.add(f);fontOK.add(name);return true}),new Promise(r=>setTimeout(()=>r(false),12000))]).catch(()=>false).then(ok=>{if(!ok)delete fontState[name];return ok})}
   return fontState[name]}
 const pageFonts=p=>[...new Set(M.pages[p-1].map(r=>M.fonts[r[1]]))];
@@ -281,9 +286,15 @@ function pageHTML(p,hl){
   return frameHTML(p,ln,short)}
 function fitPage(root){
   const L=root.querySelector('.lines');if(!L)return;
-  if(L.querySelector('.q')){ // QCF4 glyph lines: natural spacing, each full line scaled a hair to the exact width
-    const W=L.clientWidth;L.style.setProperty('--fs',(W/16.3)+'px');
-    L.querySelectorAll('.ln.q .in').forEach(el=>{el.style.transform='';const n=el.offsetWidth;el.style.transform=n>W*.82?`scaleX(${W/n})`:''});
+  if(L.querySelector('.q')){ // QCF glyph lines: natural spacing, each full line scaled a hair to the exact width
+    // Saiz fon ikut muka surat: lebar asli baris penuh dipadankan dengan lebar ruang, supaya glyph tidak diregang.
+    const W=L.clientWidth,ins=[...L.querySelectorAll('.ln.q .in')];let fs=W/16.3;L.style.setProperty('--fs',fs+'px');
+    ins.forEach(el=>el.style.transform='');
+    const nat=ins.map(el=>el.offsetWidth).filter(n=>n>W*.82).sort((a,b)=>a-b);
+    if(nat.length){fs*=Math.min(1.3,Math.max(.8,W/nat[nat.length>>1]));L.style.setProperty('--fs',fs+'px')}
+    // Baris hampir penuh: regang sedikit. Baris yang jauh lebih pendek (contoh juzuk 30): jarakkan perkataan, jangan regang glyph.
+    ins.forEach(el=>{el.classList.remove('j');el.style.width='';const n=el.offsetWidth;
+      if(n>W*.82&&n<W*.97){el.classList.add('j');el.style.width=W+'px'}else el.style.transform=n>W*.82?`scaleX(${W/n})`:''});
     const hl=L.querySelector('.h');if(hl&&root.dataset.scroll&&keepY==null)hl.scrollIntoView({block:'center',behavior:'instant'});return}
   const W=L.clientWidth,short=!!root.querySelector('.short'),q=!!L.querySelector('.q');let fs=W/(q?17:21.5);L.style.setProperty('--fs',fs+'px');
   const t=[...L.querySelectorAll('.ln.t')];t.forEach(l=>l.classList.add('measure'));
