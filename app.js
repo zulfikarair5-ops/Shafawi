@@ -595,18 +595,20 @@ R.nota=()=>{
   <div><label class="f" for="fa">${t('ayah')}</label><select id="fa">${Array.from({length:n},(_,i)=>`<option${form.ayah==i+1?' selected':''}>${i+1}</option>`).join('')}</select></div></div>
   <div class="preview"><div class="quran">${ayText(gIdx(form.surah,form.ayah))}</div></div>
   <label class="f" for="fk">${t('katLbl')}</label><select id="fk">${KAT.map(k=>`<option value="${esc(k)}"${form.kat===k?' selected':''}>${esc(katName(k))}</option>`).join('')}</select>
-  <label class="f" for="fw">${t('catatan')}</label><input type="text" id="fw" dir="auto" placeholder="${t('writeNote')}" value="${esc(form.kata)}">
+  <label class="f" for="fw">${t('catatan')}</label><textarea id="fw" class="nta" dir="auto" rows="3" placeholder="${t('writeNote')}">${esc(form.kata)}</textarea>
   <div style="margin-top:20px"><button class="btn" type="submit">${t('saveNote')}</button></div></form>`;
   const g=id=>document.getElementById(id);
   g('fs').onchange=e=>{form.surah=+e.target.value;form.ayah=1;R.nota()};
   g('fa').onchange=e=>{form.ayah=+e.target.value;R.nota()};
   g('fk').onchange=e=>{form.kat=e.target.value;R.nota()};
-  g('fw').oninput=e=>form.kata=e.target.value;
+  g('fw').oninput=e=>{form.kata=e.target.value;grow(e.target)};grow(g('fw'));
   g('nf').onsubmit=e=>{e.preventDefault();
     notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),surah:form.surah,ayah:form.ayah,kategori:form.kat,lain:'',perkataan:form.kata.trim(),ulangan:[0,0,0,0,0],selesai:false,dibuat:new Date().toISOString()});
     save();toast(t('saved',`${sName(form.surah)} ${form.surah}:${form.ayah}`));form.kata='';tab='semua';go('library')}};
 
 function save(){store.set('notes',notes)}
+// Kotak catatan membesar ikut bilangan baris (Enter = baris baru).
+function grow(el){el.style.height='auto';el.style.height=el.scrollHeight+2+'px'}
 function sorted(L=live()){return L.slice().sort((a,b)=>(gIdx(a.surah,a.ayah)-gIdx(b.surah,b.ayah)))}
 const nJuz=n=>juzOf(Q.as[gIdx(n.surah,n.ayah)]);
 const dline=n=>{const c=ndate(n.dibuat),e=ndate(n.dikemaskini);return (c?t('dCat',c):t('noDate'))+(e&&e!==c?' · '+t('dEdit',e):'')};
@@ -621,7 +623,7 @@ R.notad=()=>{
   <div class="dhead"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><div class="dht"><h1>${esc(sName(n.surah))} : ${n.ayah}</h1><p class="sub" style="margin:0">${t('pageN',p)} · <span class="katx">${esc(katName(kat))}</span></p><p class="ndate">${esc(dline(n))}</p></div>${editing?'':`<button class="btn ghost small edb" id="nd-edit">${t('editNote')}</button>`}</div>
   ${editing?`<form id="ef" class="panel edf" autocomplete="off"><b class="edt">${t('editTitle')}</b>
    <label class="f" for="ek">${t('katLbl')}</label><select id="ek">${ks.map(k=>`<option value="${esc(k)}"${kat===k?' selected':''}>${esc(katName(k))}</option>`).join('')}</select>
-   <label class="f" for="ew">${t('catatan')}</label><input type="text" id="ew" dir="auto" placeholder="${t('writeNote')}" value="${esc(n.perkataan)}">
+   <label class="f" for="ew">${t('catatan')}</label><textarea id="ew" class="nta" dir="auto" rows="3" placeholder="${t('writeNote')}">${esc(n.perkataan)}</textarea>
    <div class="edbtn"><button class="btn ghost" type="button" id="ec">${t('cancel')}</button><button class="btn" type="submit">${t('saveEdit')}</button></div></form>`
   :n.perkataan?`<div class="ncat"><small>${t('catatan')}</small><span dir="auto">${esc(n.perkataan)}</span></div>`:''}
   <div id="pg"><div class="pgload">${t('loadingPage',v)}</div></div>
@@ -634,6 +636,7 @@ R.notad=()=>{
   showPage(g('pg'),v,gi);
   g('nd-back').onclick=()=>{editing=false;tab=n.arkib?'arkib':'semua';go('library')};
   g('nd-edit')&&(g('nd-edit').onclick=()=>{editing=true;R.notad();const w=g('ew');w&&w.focus()});
+  g('ew')&&(grow(g('ew')),g('ew').oninput=e=>grow(e.target));
   if(editing){g('ec').onclick=()=>{editing=false;R.notad()};
     g('ef').onsubmit=e=>{e.preventDefault();n.kategori=g('ek').value;n.perkataan=g('ew').value.trim();n.dikemaskini=new Date().toISOString();editing=false;save();toast(t('edited'));R.notad()}}
   V.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;n.ulangan[i]=n.ulangan[i]?0:1;if(n.ulangan.every(Boolean)&&!n.arkib){setArk(n,true);toast(t('fiveDone'))}save();syncND(n)});
