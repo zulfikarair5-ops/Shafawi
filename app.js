@@ -16,6 +16,7 @@ const TX={
   juz:'Juzuk',juzN:n=>'Juzuk '+n,pageRight:'Muka kanan',pageLeft:'Muka kiri',rehalAria:'Mushaf terbuka di atas rehal kayu',
   hTebuk:'Tebuk Ayat',hTebukSub:'Sambung ayat dan kenal pasti kedudukannya',hNota:"Catatan Muraja'ah",hNotaSub:'Rekod ayat yang selalu tersangkut',
   ringAria:(r,t)=>`${r} daripada ${t} ulangan`,activeNotes:'nota',done:'arkib',
+  hm1:'Murajaah',hm2:'hari ini.',lastSess:'Sesi terakhir',marks:(a,b)=>`${a}/${b} markah`,retest:'Uji semula',otherMode:'Mod lain',firstT:'Uji hafazan pertama anda',firstSub:'Sambung ayat, kemudian kenal pasti surah dan kedudukannya.',startT:'Mula Tebuk Ayat',kToday:'sesi hari ini',kAvg:'purata 7 hari',kNotes:'nota aktif',addT:'Tambah catatan',addS:'Tandakan ayat yang lemah',dueT:'Perlu diulang',
   credit:'Teks dan susun atur Mushaf Madinah: KFGQPC, melalui dataset quran-text (CC BY 4.0).',
   modes:{rawak:['30 juzuk','Mana-mana ayat dalam Quran'],juz:['Juzuk','Pilih satu juzuk'],surah:['Surah','Pilih satu surah'],julat:['Julat muka surat','Dari muka surat X hingga Y'],maqra:["Awal maqra'","Ayat pertama setiap maqra' (rubu' hizb)"],awalsurah:['Awal surah','Ayat pertama setiap surah'],nota:['Dari nota','Ayat sebelum setiap ayat lemah']},
   surah:'Surah',fromPage:'Dari muka surat',to:'Hingga',scope:'Skop',all30:'Semua 30 juzuk',inSel:n=>`${n} ayat dalam pilihan ini`,
@@ -55,6 +56,7 @@ const TX={
   juz:'Juz',juzN:n=>'Juz '+n,pageRight:'Right page',pageLeft:'Left page',rehalAria:'Open mushaf on a wooden rehal',
   hTebuk:'Ayah Test',hTebukSub:'Continue the ayah and identify its position',hNota:"Muraja'ah Notes",hNotaSub:'Keep track of ayahs you often get stuck on',
   ringAria:(r,t)=>`${r} of ${t} revisions`,activeNotes:'notes',done:'archived',
+  hm1:'Murajaah',hm2:'for today.',lastSess:'Last session',marks:(a,b)=>`${a}/${b} points`,retest:'Test again',otherMode:'Other mode',firstT:'Take your first test',firstSub:'Continue the ayah, then identify its surah and position.',startT:'Start Ayah Test',kToday:'sessions today',kAvg:'7-day average',kNotes:'active notes',addT:'Add note',addS:'Mark an ayah you find hard',dueT:'Due for review',
   credit:'Mushaf Madinah text and layout: KFGQPC, via the quran-text dataset (CC BY 4.0).',
   modes:{rawak:['All 30 juz','Any ayah in the Quran'],juz:['Juz','Pick one juz'],surah:['Surah','Pick one surah'],julat:['Page range','From page X to Y'],maqra:["Start of maqra'","First ayah of each maqra' (rub' al-hizb)"],awalsurah:['Start of surah','First ayah of each surah'],nota:['From notes','The ayah before each weak ayah']},
   surah:'Surah',fromPage:'From page',to:'To',scope:'Scope',all30:'All 30 juz',inSel:n=>`${n} ayahs in this selection`,
@@ -303,72 +305,31 @@ function fitPage(root){
   t.forEach((l,i)=>{l.classList.remove('measure');if(short||nat[i]*k<W*(q?.8:.55))l.classList.add('c')});
   const hl=L.querySelector('.h');if(hl&&root.dataset.scroll&&keepY==null)hl.scrollIntoView({block:'center',behavior:'instant'})}
 
-/* ---------- rehal illustration (original) ---------- */
-function rehal(){
-  // 3D-style mushaf on a carved wooden rehal (front three-quarter view)
-  // text lines on pages, following page curvature
-  let lines='';for(let i=0;i<7;i++){const y=48+i*7.6,s=i*0.9;
-    lines+=`<path d="M${74+s} ${y-3}Q112 ${y+1} 141 ${y+12}"/><path d="M${226-s} ${y-3}Q188 ${y+1} 159 ${y+12}"/>`}
-  // page-edge strata
-  let edgeL='',edgeR='';for(let i=1;i<5;i++){edgeL+=`<path d="M${52+i*.3} ${101+i*1.6}Q102 ${97+i*1.6} 150 ${121+i*1.6}"/>`;edgeR+=`<path d="M${248-i*.3} ${101+i*1.6}Q198 ${97+i*1.6} 150 ${121+i*1.6}"/>`}
-  return `<svg class="ill" viewBox="0 0 300 190" role="img" aria-label="${t('rehalAria')}">
-  <defs>
-   <radialGradient id="rg-glow" cx="50%" cy="42%" r="52%"><stop offset="0" stop-color="#f4d99a" stop-opacity=".38"/><stop offset="1" stop-color="#f4d99a" stop-opacity="0"/></radialGradient>
-   <linearGradient id="rg-wf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c98a4e"/><stop offset=".5" stop-color="#9a5f30"/><stop offset="1" stop-color="#6e3f1e"/></linearGradient>
-   <linearGradient id="rg-wb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8a5429"/><stop offset="1" stop-color="#4f2c14"/></linearGradient>
-   <linearGradient id="rg-ws" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a3216"/><stop offset="1" stop-color="#3a1f0c"/></linearGradient>
-   <linearGradient id="rg-pl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f3e7c9"/><stop offset=".55" stop-color="#fffaf0"/><stop offset=".9" stop-color="#efe0bd"/><stop offset="1" stop-color="#d8c294"/></linearGradient>
-   <linearGradient id="rg-pr" x1="1" y1="0" x2="0" y2="0"><stop offset="0" stop-color="#eadcb9"/><stop offset=".55" stop-color="#fbf4e4"/><stop offset=".9" stop-color="#e9d8b2"/><stop offset="1" stop-color="#cfb787"/></linearGradient>
-   <linearGradient id="rg-edge" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#efe2c2"/><stop offset="1" stop-color="#c9b083"/></linearGradient>
-   <linearGradient id="rg-cov" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d5a40"/><stop offset="1" stop-color="#0a2c1f"/></linearGradient>
-   <filter id="rg-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter>
-   <filter id="rg-sh" x="-10%" y="-10%" width="120%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".35"/></filter>
-  </defs>
-  <ellipse cx="150" cy="92" rx="146" ry="90" fill="url(#rg-glow)"/>
-  <ellipse cx="150" cy="178" rx="104" ry="7" fill="#000" opacity=".4" filter="url(#rg-blur)"/>
-  <!-- back leg (behind), darker -->
-  <path d="M206 106 L222 106 L120 176 L103 176 Z" fill="url(#rg-wb)"/>
-  <path d="M103 176 L120 176 L120 180 L103 180 Z" fill="#2e180a"/>
-  <!-- front leg with side thickness -->
-  <path d="M94 106 L110 106 L200 172 L200 177 L184 177 L94 111 Z" fill="url(#rg-ws)"/>
-  <path d="M78 106 L96 106 L200 172 L182 172 Z" fill="url(#rg-wf)"/>
-  <path d="M84 107 L94 107 L192 170" fill="none" stroke="#f0c48e" stroke-width="1.4" opacity=".55"/>
-  <!-- feet -->
-  <path d="M176 172 Q192 166 206 172 L206 178 L176 178 Z" fill="url(#rg-wf)"/><path d="M98 172 Q112 166 126 172 L126 178 L98 178 Z" fill="url(#rg-wb)"/>
-  <!-- hinge boss -->
-  <circle cx="150" cy="141" r="7" fill="#5a3216"/><circle cx="150" cy="140" r="5.2" fill="#c98a4e"/><polygon points="150,135.5 151.5,138.5 154.5,140 151.5,141.5 150,144.5 148.5,141.5 145.5,140 148.5,138.5" fill="#f4dca4"/>
-  <g filter="url(#rg-sh)">
-   <!-- cover (underneath, overhangs) -->
-   <path d="M150 74Q100 44 44 46L36 112Q98 106 150 134Q202 106 264 112L256 46Q200 44 150 74Z" fill="url(#rg-cov)" stroke="#c9a24f" stroke-width="1.4"/>
-   <!-- page block edges (thickness) -->
-   <path d="M150 64Q104 36 54 38L50 104Q102 98 150 124Q198 98 250 104L246 38Q196 36 150 64Z" fill="url(#rg-edge)"/>
-   <g fill="none" stroke="#b99d6b" stroke-width=".6" opacity=".8">${edgeL}${edgeR}</g>
-   <!-- top pages -->
-   <path d="M150 58Q106 28 58 30L52 99Q103 93 150 118Z" fill="url(#rg-pl)"/>
-   <path d="M150 58Q194 28 242 30L248 99Q197 93 150 118Z" fill="url(#rg-pr)"/>
-   <!-- gutter shadow -->
-   <path d="M150 58 L150 118" stroke="#a88d5c" stroke-width="1.2"/>
-   <path d="M139 50Q146 56 150 58Q154 56 161 50L161 108Q155 112 150 118Q145 112 139 108Z" fill="#7a5a2a" opacity=".12"/>
-   <!-- curled top-left page highlight -->
-   <path d="M150 58Q106 28 58 30L57 40Q106 40 150 66Z" fill="#fff" opacity=".35"/>
-   <g fill="none" stroke="#9c8a62" stroke-width="1.3" stroke-linecap="round" opacity=".65">${lines}</g>
-   <!-- gold page frame -->
-   <path d="M64 36Q106 36 146 62M236 36Q194 36 154 62M146 112Q102 92 60 95M154 112Q198 92 240 95" fill="none" stroke="#c9a24f" stroke-width="1.1"/>
-  </g>
-  </svg>`}
 
 /* ---------- screens ---------- */
 const R={};
 R.home=()=>{
-  const gi=gIdx(15,9),act=live().length,done=notes.length-act;
-  const tot=notes.length*5,rep=notes.reduce((t,n)=>t+n.ulangan.filter(Boolean).length,0),C=2*Math.PI*23,f=tot?C*rep/tot:0;
-  V.innerHTML=`<section class="hero"><div class="date"><span>بِسۡمِ ٱللَّهِ</span></div>
-  ${rehal()}<div class="quran">${ayText(gi)}</div><div class="cap">Al-Hijr · 15:9</div></section>
-  <div class="actions">
-   <button class="tile main" data-go="mod">${star(IC.book)}<div><b>${t('hTebuk')}</b><span>${t('hTebukSub')}</span></div><i class="go">›</i></button>
-   <button class="tile notes" data-go="library"><svg class="mring" viewBox="0 0 56 56" role="img" aria-label="${t('ringAria',rep,tot)}"><circle class="tr" cx="28" cy="28" r="23" fill="none" stroke-width="5"/><circle class="pr" cx="28" cy="28" r="23" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${f.toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 28 28)"/></svg><div><b>${t('hNota')}</b><span>${notes.length?`<em>${act}</em> ${t('activeNotes')} · <em>${done}</em> ${t('done')}`:t('hNotaSub')}</span></div><i class="go">›</i></button>
-  </div>
-  <p class="credit">${t('credit')}</p>`};
+  // Utama (16 Dis 2026): kad sesi terakhir, ringkasan, tambah catatan, nota perlu diulang. Tiada streak / graf 7 hari.
+  const L=hist.length?hist[hist.length-1]:null,td=new Date(),k=dkey(td);
+  const today=hist.filter(h=>dkey(new Date(h.t))===k).length;
+  const wk=hist.filter(h=>td-new Date(h.t)<7*864e5),avg=wk.length?Math.round(wk.reduce((a,h)=>a+pct(h),0)/wk.length):null;
+  const LV=live(),nUl=n=>n.ulangan.filter(Boolean).length,due=LV.slice().sort((a,b)=>nUl(a)-nUl(b)||gIdx(a.surah,a.ayah)-gIdx(b.surah,b.ayah)).slice(0,2);
+  const p=L?pct(L):0,C=2*Math.PI*27;
+  const focus=L?`<section class="focus">
+    <div class="fc-top"><span class="pill">${t('lastSess')}</span><span class="fc-when">${fdate(L.t)} · ${ftime(L.t)}</span></div>
+    <div class="fc-mid"><div><b class="fc-t">${esc(label(L.cfg))}</b><p>${t('qs',L.n)} · ${t('marks',L.pts,L.max)}</p></div>
+    <div class="fc-ring" role="img" aria-label="${p}%"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="27" fill="none" stroke-width="5"/><circle class="pr" cx="32" cy="32" r="27" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${p}<small>%</small></b></div></div>
+    <div class="fc-act"><button class="btn" id="again">${t('retest')}</button><button class="btn ghost" data-go="mod">${t('otherMode')}</button></div>
+  </section>`:`<section class="focus"><div class="fc-top"><span class="pill">${t('hTebuk')}</span></div><b class="fc-t">${t('firstT')}</b><p>${t('firstSub')}</p><div class="fc-act"><button class="btn" data-go="mod">${t('startT')}</button></div></section>`;
+  const nrow=n=>`<button class="dn" data-open="${n.id}"><i class="jz"><small>${t('juz')}</small>${nJuz(n)}</i><span><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="ub">${n.ulangan.map(x=>`<i${x?' class="on"':''}></i>`).join('')}<em>${nUl(n)}/5</em></span></span><em class="chev" aria-hidden="true">›</em></button>`;
+  V.innerHTML=`<div class="hm-head"><p class="hm-day">${t('days')[td.getDay()]}, ${td.getDate()} ${t('mon')[td.getMonth()]}</p><h1 class="duo">${t('hm1')}<br><span>${t('hm2')}</span></h1></div>
+  ${focus}
+  <div class="kpi"><div><b>${today}</b><span>${t('kToday')}</span></div><div><b>${avg==null?'–':avg+'<small>%</small>'}</b><span>${t('kAvg')}</span></div><div><b>${LV.length}</b><span>${t('kNotes')}</span></div></div>
+  <button class="addq" data-go="nota"><i aria-hidden="true">${IC.pen}</i><span><b>${t('addT')}</b><small>${t('addS')}</small></span><em aria-hidden="true">+</em></button>
+  ${due.length?`<div class="sect">${t('dueT')}<button class="link" data-go="library">${t('fAll')}</button></div><div class="group">${due.map(nrow).join('')}</div>`:''}
+  <p class="credit">${t('credit')}</p>`;
+  const a=document.getElementById('again');a&&(a.onclick=()=>{Object.assign(sel,L.cfg);start()});
+  bindOpen()};
 
 /* ---------- skor & sejarah sesi ---------- */
 // Setiap soalan: surah betul 1 markah, kedudukan betul 1 markah (maksimum 2).
