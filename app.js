@@ -682,7 +682,7 @@ function importNotes(e){const f=e.target.files[0];if(!f)return;const r=new FileR
       if(notes.some(x=>x.id===id))return;notes.push(fixKat({id,surah:+n.surah,ayah:+n.ayah,kategori:String(n.kategori||''),lain:String(n.lain||''),perkataan:String(n.perkataan||''),ulangan:(Array.isArray(n.ulangan)?n.ulangan:[]).concat([0,0,0,0,0]).slice(0,5).map(x=>x?1:0),selesai:!!n.selesai,dibuat:String(n.dibuat||''),...(n.dikemaskini?{dikemaskini:String(n.dikemaskini)}:{}),...(n.arkib?{arkib:true,diarkib:String(n.diarkib||'')}:{})}));add++});
     save();toast(t('imported',add));R.library()}catch(_){toast(t('badFile'))}};r.readAsText(f)}
 
-function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2000)}
 
 /* ---------- routing ---------- */
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}
