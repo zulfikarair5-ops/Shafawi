@@ -470,14 +470,14 @@ R.soalan=()=>{
   ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${after}${hint}
   <div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>
   <button class="hintbtn" id="hint"${!hn||hk>=hn?' disabled':''}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>${hk?t('hintMore'):t('hintAsk')}</button>
-  <button class="hintbtn savebtn${inNotes(gi)?' on':''}" id="qsv" aria-pressed="${inNotes(gi)}">${inNotes(gi)?IC.bmOk:IC.bm}${inNotes(gi)?t('qSaved'):t('qSave')}</button>
+  <button class="hintbtn savebtn${inNotes(gi+1)?' on':''}" id="qsv" aria-pressed="${inNotes(gi+1)}"${gi+1>=A?' disabled':''}>${inNotes(gi+1)?IC.bmOk:IC.bm}${inNotes(gi+1)?t('qSaved'):t('qSave')}</button>
   <div style="display:grid;gap:4px;margin-top:22px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
   document.getElementById('af').onclick=()=>{S.after++;S.hint=0;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
   document.getElementById('bf').onclick=()=>{S.before=true;R.soalan()};
   document.getElementById('hint').onclick=()=>{S.hint=(S.hint||0)+1;R.soalan();V.querySelector('.extra.hint')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
-  document.getElementById('qsv').onclick=()=>{if(inNotes(gi))return toast(t('qSaved'));saveAyat(gi);toast(t('qSavedT'));R.soalan()};
+  document.getElementById('qsv').onclick=()=>{if(gi+1>=A)return;if(inNotes(gi+1))return toast(t('qSaved'));saveAyat(gi+1);toast(t('qSavedT'));R.soalan()};
   document.getElementById('tamat').onclick=tamat};
-// Simpan ayat yang disoal ke Catatan (kategori Kepala ayat). Nota diarkib dipulihkan, bukan ditambah semula.
+// Simpan ayat SETERUSNYA (ayat yang perlu disambung) ke Catatan, kategori Kepala ayat; mod 'Dari nota' kemudian tanya semula ayat ini. Nota diarkib dipulihkan, bukan ditambah semula.
 function inNotes(gi){return live().some(n=>gIdx(n.surah,n.ayah)===gi)}
 function saveAyat(gi){const a=notes.find(n=>n.arkib&&gIdx(n.surah,n.ayah)===gi);if(a)setArk(a,false);else notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),surah:surOf(gi),ayah:ayNo(gi),kategori:'Kepala ayat',lain:'',perkataan:t('qNote'),ulangan:[0,0,0,0,0],selesai:false,dibuat:new Date().toISOString()});save()}
 function tamat(){finish()}
