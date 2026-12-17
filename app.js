@@ -23,7 +23,7 @@ const TX={
   notaMode:(n,w)=>`${n} nota aktif${w?' dalam '+w:''}. App akan tanya ayat sebelum setiap ayat lemah.`,noInScope:'Tiada nota aktif dalam pilihan ini.',noActive:'Tiada nota aktif lagi. Catat ayat lemah dahulu.',
   modTitle:'Tebuk Hafazan',back:'‹ Kembali',pickMode:'Pilih mod hafazan',start:'Mula',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Muka surat ${a}–${b}`,noAyat:'Tiada ayat dalam pilihan ini',
-  nextAyah:'Ayat seterusnya',prevAyah:'Ayat sebelumnya',hint:'Petunjuk',hintAsk:'Kurang pasti? Lihat petunjuk',hintMore:'Petunjuk',qN:n=>'Soalan '+n,contAyah:'Sambung ayat ini',idBoth:'Kenal Pasti Surah &amp; Kedudukan Ayat',endSess:'Tamat sesi',
+  nextAyah:'Ayat seterusnya',qSave:'Tak lancar? Simpan ke Catatan',qSaved:'Sudah dalam Catatan',qSavedT:'Ayat disimpan ke Catatan',qNote:'Disimpan semasa Tebuk Ayat',prevAyah:'Ayat sebelumnya',hint:'Petunjuk',hintAsk:'Kurang pasti? Lihat petunjuk',hintMore:'Petunjuk',qN:n=>'Soalan '+n,contAyah:'Sambung ayat ini',idBoth:'Kenal Pasti Surah &amp; Kedudukan Ayat',endSess:'Tamat sesi',
   surOk:'Masyallah mumtaz. Jawapan anda betul',surNo:'Jawapan anda salah. Teruskan murajaah',surAns:n=>`Jawapannya Surah ${n}`,idSurah:'Kenal Pasti Surah',whichSurah:'Ayat ini daripada surah apa?',idPos:'Kenal Pasti Kedudukan Ayat',checkSurah:'Semak surah',
   top:'Atas',bottom:'Bawah',checkPos:'Semak kedudukan',posTipQ:'Bagaimana aplikasi mengenal pasti jawapan?',posTipA:'Aplikasi melihat perkataan pertama dalam ayat di atas berada pada baris ke berapa.',
   posOk:'Masyallah mumtaz. Jawapan anda betul',posNo:'Jawapan anda salah. Teruskan murajaah',pg:n=>'ms '+n,right:'kanan',left:'kiri',topL:'atas',bottomL:'bawah',mid:'tengah',
@@ -63,7 +63,7 @@ const TX={
   notaMode:(n,w)=>`${n} active note${n===1?'':'s'}${w?' in '+w:''}. The app will ask the ayah before each weak ayah.`,noInScope:'No active notes in this selection.',noActive:'No active notes yet. Note down your weak ayahs first.',
   modTitle:'Memorization Test',back:'‹ Back',pickMode:'Choose a test mode',start:'Start',
   lblSurah:n=>'Surah '+n,lblPages:(a,b)=>`Pages ${a}–${b}`,noAyat:'No ayahs in this selection',
-  nextAyah:'Next ayah',prevAyah:'Previous ayah',hint:'Hint',hintAsk:'Not sure? Show a hint',hintMore:'Hint',qN:n=>'Question '+n,contAyah:'Continue this ayah',idBoth:'Identify Surah &amp; Ayah Position',endSess:'End session',
+  nextAyah:'Next ayah',qSave:'Not fluent? Save to Notes',qSaved:'Already in Notes',qSavedT:'Ayah saved to Notes',qNote:'Saved during Test',prevAyah:'Previous ayah',hint:'Hint',hintAsk:'Not sure? Show a hint',hintMore:'Hint',qN:n=>'Question '+n,contAyah:'Continue this ayah',idBoth:'Identify Surah &amp; Ayah Position',endSess:'End session',
   surOk:'Masha Allah, mumtaz! Your answer is correct',surNo:'Your answer is wrong. Keep up your muraja\'ah',surAns:n=>`The answer is Surah ${n}`,idSurah:'Identify the Surah',whichSurah:'Which surah is this ayah from?',idPos:'Identify Ayah Position',checkSurah:'Check surah',
   top:'Top',bottom:'Bottom',checkPos:'Check position',posTipQ:'How does the app check the answer?',posTipA:'The app looks at which line the first word of the ayah above is on.',
   posOk:'Masha Allah, mumtaz! Your answer is correct',posNo:'Your answer is wrong. Keep up your muraja\'ah',pg:n=>'p. '+n,right:'right',left:'left',topL:'top',bottomL:'bottom',mid:'middle',
@@ -130,6 +130,8 @@ const vtx=x=>{const m=/^(.+?[.!])\s+(.+)$/.exec(x);return m?`<b>${esc(m[1])}</b>
 const star=(c,cls='')=>`<i class="star ${cls}">${c}</i>`;
 const ORN='<div class="orn"><i></i></div>';
 const IC={
+ bm:'<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/><path d="M12 7.5v6M9 10.5h6"/></svg>',
+ bmOk:'<svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4-6 4z"/><path d="M9 10.5l2 2 4-4" fill="none" stroke="var(--bg1)"/></svg>',
  book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7c-2-1.6-5-2-8-1.5v12c3-.5 6 0 8 1.5 2-1.5 5-2 8-1.5v-12c-3-.5-6-.1-8 1.5zM12 7v12"/></svg>',
  pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg>',
  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
@@ -468,11 +470,16 @@ R.soalan=()=>{
   ${before}<div class="qcard big">${corners}<span class="lbl">${t('contAyah')}</span><div class="quran">${ayText(gi)}</div></div>${after}${hint}
   <div class="qtools"><button class="btn ghost small" id="bf"${S.before||gi===0?' disabled':''}>${t('prevAyah')}</button><button class="btn ghost small" id="af"${gi+S.after+1>=A?' disabled':''}>${t('nextAyah')}</button></div>
   <button class="hintbtn" id="hint"${!hn||hk>=hn?' disabled':''}><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/></svg>${hk?t('hintMore'):t('hintAsk')}</button>
-  <div style="display:grid;gap:4px;margin-top:28px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
+  <button class="hintbtn savebtn${inNotes(gi+1)?' on':''}" id="qsv" aria-pressed="${inNotes(gi+1)}"${gi+1>=A?' disabled':''}>${inNotes(gi+1)?IC.bmOk:IC.bm}${inNotes(gi+1)?t('qSaved'):t('qSave')}</button>
+  <div style="display:grid;gap:4px;margin-top:22px"><button class="btn" data-go="surah">${t('idBoth')}</button><button class="link" id="tamat" style="justify-self:center">${t('endSess')}</button></div>`;
   document.getElementById('af').onclick=()=>{S.after++;S.hint=0;R.soalan();[...V.querySelectorAll('.extra')].pop()?.scrollIntoView({block:'nearest',behavior:'smooth'})};
   document.getElementById('bf').onclick=()=>{S.before=true;R.soalan()};
   document.getElementById('hint').onclick=()=>{S.hint=(S.hint||0)+1;R.soalan();V.querySelector('.extra.hint')?.scrollIntoView({block:'nearest',behavior:'smooth'})};
+  document.getElementById('qsv').onclick=()=>{if(gi+1>=A)return;if(inNotes(gi+1))return toast(t('qSaved'));saveAyat(gi+1);toast(t('qSavedT'));R.soalan()};
   document.getElementById('tamat').onclick=tamat};
+// Simpan ayat SETERUSNYA (ayat yang perlu disambung) ke Catatan, kategori Kepala ayat; mod 'Dari nota' kemudian tanya semula ayat ini. Nota diarkib dipulihkan, bukan ditambah semula.
+function inNotes(gi){return live().some(n=>gIdx(n.surah,n.ayah)===gi)}
+function saveAyat(gi){const a=notes.find(n=>n.arkib&&gIdx(n.surah,n.ayah)===gi);if(a)setArk(a,false);else notes.push({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),surah:surOf(gi),ayah:ayNo(gi),kategori:'Kepala ayat',lain:'',perkataan:t('qNote'),ulangan:[0,0,0,0,0],selesai:false,dibuat:new Date().toISOString()});save()}
 function tamat(){finish()}
 
 // Kenal pasti surah: 4 pilihan, 3 daripadanya surah berdekatan supaya mengelirukan.
@@ -675,7 +682,7 @@ function importNotes(e){const f=e.target.files[0];if(!f)return;const r=new FileR
       if(notes.some(x=>x.id===id))return;notes.push(fixKat({id,surah:+n.surah,ayah:+n.ayah,kategori:String(n.kategori||''),lain:String(n.lain||''),perkataan:String(n.perkataan||''),ulangan:(Array.isArray(n.ulangan)?n.ulangan:[]).concat([0,0,0,0,0]).slice(0,5).map(x=>x?1:0),selesai:!!n.selesai,dibuat:String(n.dibuat||''),...(n.dikemaskini?{dikemaskini:String(n.dikemaskini)}:{}),...(n.arkib?{arkib:true,diarkib:String(n.diarkib||'')}:{})}));add++});
     save();toast(t('imported',add));R.library()}catch(_){toast(t('badFile'))}};r.readAsText(f)}
 
-function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)}
+function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2000)}
 
 /* ---------- routing ---------- */
 function go(r){if(location.hash==='#'+r)render();else location.hash=r}

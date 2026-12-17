@@ -629,6 +629,8 @@ html[data-mode=light] .qcard{background:rgba(255,255,255,.8)}
 .scorep{border-radius:19px}.scorep b{color:var(--acc)}
 .qtools .btn{border-radius:18px}
 .hintbtn svg{color:var(--acc)}
+.savebtn{margin-top:-4px}
+.savebtn.on{color:var(--acc);opacity:1}
 /* Kenal pasti surah */
 .sopt{border-radius:18px}
 .sopt i{clip-path:none;border-radius:11px;background:var(--soft);color:var(--muted);width:32px;height:32px}
@@ -672,3 +674,7 @@ html[data-mode=light] .brand .logo{color:#0f3d2b}
 .addq>em{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--onbtn);font-size:22px;font-weight:600;line-height:1}
 .focus>.fc-t{margin-top:12px}
 @media (max-width:391px){.hm-head h1.duo{font-size:34px}}
+/* Toast lembut (17 Dis): pil kecil kaca, tidak menyerupai butang */
+.toast{background:color-mix(in srgb,var(--surf) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--muted);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-weight:500;font-size:13px;white-space:nowrap;box-shadow:0 6px 20px -10px rgba(0,0,0,.35);animation:tIn .25s ease-out}
+.toast::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
+@keyframes tIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
