@@ -629,6 +629,8 @@ html[data-mode=light] .qcard{background:rgba(255,255,255,.8)}
 .scorep{border-radius:19px}.scorep b{color:var(--acc)}
 .qtools .btn{border-radius:18px}
 .hintbtn svg{color:var(--acc)}
+.savebtn{margin-top:-4px}
+.savebtn.on{color:var(--acc);opacity:1}
 /* Kenal pasti surah */
 .sopt{border-radius:18px}
 .sopt i{clip-path:none;border-radius:11px;background:var(--soft);color:var(--muted);width:32px;height:32px}
