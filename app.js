@@ -323,7 +323,7 @@ R.home=()=>{
     <div class="fc-ring" role="img" aria-label="${p}%"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="tr" cx="32" cy="32" r="27" fill="none" stroke-width="5"/><circle class="pr" cx="32" cy="32" r="27" fill="none" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(C*p/100).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 32 32)"/></svg><b>${p}<small>%</small></b></div></div>
     <div class="fc-act"><button class="btn" id="again">${t('retest')}</button><button class="btn ghost" data-go="mod">${t('otherMode')}</button></div>
   </section>`:`<section class="focus"><div class="fc-top"><span class="pill">${t('hTebuk')}</span></div><b class="fc-t">${t('firstT')}</b><p>${t('firstSub')}</p><div class="fc-act"><button class="btn" data-go="mod">${t('startT')}</button></div></section>`;
-  const nrow=n=>`<button class="dn" data-open="${n.id}"><i class="jz"><small>${t('juz')}</small>${nJuz(n)}</i><span><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="ub">${n.ulangan.map(x=>`<i${x?' class="on"':''}></i>`).join('')}<em>${nUl(n)}/5</em></span></span><em class="chev" aria-hidden="true">›</em></button>`;
+  const nrow=n=>`<button class="dn" data-open="${esc(n.id)}"><i class="jz"><small>${t('juz')}</small>${nJuz(n)}</i><span><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="ub">${n.ulangan.map(x=>`<i${x?' class="on"':''}></i>`).join('')}<em>${nUl(n)}/5</em></span></span><em class="chev" aria-hidden="true">›</em></button>`;
   V.innerHTML=`<div class="hm-head"><p class="hm-day">${t('days')[td.getDay()]}, ${td.getDate()} ${t('mon')[td.getMonth()]}</p><h1 class="duo">${t('hm1')}<br><span>${t('hm2')}</span></h1></div>
   ${focus}
   <div class="kpi"><div><b>${today}</b><span>${t('kToday')}</span></div><div><b>${avg==null?'–':avg+'<small>%</small>'}</b><span>${t('kAvg')}</span></div><div><b>${LV.length}</b><span>${t('kNotes')}</span></div></div>
@@ -623,7 +623,7 @@ function fMatch(n){
     else{if(!k)return false;const d=new Date();d.setDate(d.getDate()-(F.d==='today'?0:+F.d-1));if(k<ymd(d.toISOString()))return false}}
   return true}
 const noteCard=(n,sub)=>{const gi=gIdx(n.surah,n.ayah),uc=n.ulangan.filter(Boolean).length;
-  return `<div class="note${n.arkib?' ark':''}"><div class="nrow"><button class="open" data-open="${n.id}"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><span class="t"><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="aw" lang="ar">${ayHead(gi)}</span><span class="kl"><em class="kat">${esc(katName(n.kategori))}</em><em class="dt">${esc(sub)}</em></span><span class="ub" aria-label="${t('revOf5',uc)}">${n.ulangan.map(u=>`<i${u?' class="on"':''}></i>`).join('')}<em>${uc}/5</em></span></span></button><label class="ck" aria-label="${n.arkib?t('unArk'):t('markDone')}"><input type="checkbox" class="rk" data-done="${n.id}"${n.arkib?' checked':''}></label></div></div>`};
+  return `<div class="note${n.arkib?' ark':''}"><div class="nrow"><button class="open" data-open="${esc(n.id)}"><i class="star jz"><small>${t('juz')}</small>${juzOf(Q.as[gi])}</i><span class="t"><b>${esc(sName(n.surah))} : ${n.ayah}</b><span class="aw" lang="ar">${ayHead(gi)}</span><span class="kl"><em class="kat">${esc(katName(n.kategori))}</em><em class="dt">${esc(sub)}</em></span><span class="ub" aria-label="${t('revOf5',uc)}">${n.ulangan.map(u=>`<i${u?' class="on"':''}></i>`).join('')}<em>${uc}/5</em></span></span></button><label class="ck" aria-label="${n.arkib?t('unArk'):t('markDone')}"><input type="checkbox" class="rk" data-done="${esc(n.id)}"${n.arkib?' checked':''}></label></div></div>`};
 function bindOpen(){V.querySelectorAll('[data-open]').forEach(b=>b.onclick=()=>{openNote=b.dataset.open;editing=false;ndView=0;go('notad')})}
 
 R.library=()=>{
@@ -678,8 +678,10 @@ async function exportNotes(){
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)}
 function importNotes(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();
   r.onload=()=>{try{const j=JSON.parse(r.result);const arr=Array.isArray(j)?j:j.nota;if(!Array.isArray(arr))throw 0;let add=0;
-    arr.forEach(n=>{if(!n||!(n.surah>=1&&n.surah<=114)||!(n.ayah>=1&&n.ayah<=Q.s[n.surah-1][2]))return;const id=String(n.id||Math.random().toString(36).slice(2));
-      if(notes.some(x=>x.id===id))return;notes.push(fixKat({id,surah:+n.surah,ayah:+n.ayah,kategori:String(n.kategori||''),lain:String(n.lain||''),perkataan:String(n.perkataan||''),ulangan:(Array.isArray(n.ulangan)?n.ulangan:[]).concat([0,0,0,0,0]).slice(0,5).map(x=>x?1:0),selesai:!!n.selesai,dibuat:String(n.dibuat||''),...(n.dikemaskini?{dikemaskini:String(n.dikemaskini)}:{}),...(n.arkib?{arkib:true,diarkib:String(n.diarkib||'')}:{})}));add++});
+    arr.forEach(n=>{if(!n)return;const su=Number(n.surah),ay=Number(n.ayah),N=(x,b)=>Number.isInteger(x)&&x>=1&&x<=b;if(!N(su,114)||!N(ay,Q.s[su-1][2]))return;
+      // Fail sandaran boleh datang daripada orang lain: id yang bukan huruf/nombor biasa diganti, supaya tiada HTML boleh masuk melaluinya.
+      const id=/^[\w-]{1,40}$/.test(String(n.id||''))?String(n.id):'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+      if(notes.some(x=>x.id===id))return;notes.push(fixKat({id,surah:su,ayah:ay,kategori:String(n.kategori||''),lain:String(n.lain||''),perkataan:String(n.perkataan||''),ulangan:(Array.isArray(n.ulangan)?n.ulangan:[]).concat([0,0,0,0,0]).slice(0,5).map(x=>x?1:0),selesai:!!n.selesai,dibuat:String(n.dibuat||''),...(n.dikemaskini?{dikemaskini:String(n.dikemaskini)}:{}),...(n.arkib?{arkib:true,diarkib:String(n.diarkib||'')}:{})}));add++});
     save();toast(t('imported',add));R.library()}catch(_){toast(t('badFile'))}};r.readAsText(f)}
 
 function toast(m){let t=document.querySelector('.toast');if(!t){t=document.createElement('div');t.className='toast';t.setAttribute('role','status');document.body.appendChild(t)}t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2000)}
