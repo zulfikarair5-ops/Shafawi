@@ -678,3 +678,104 @@ html[data-mode=light] .brand .logo{color:#0f3d2b}
 .toast{background:color-mix(in srgb,var(--surf) 72%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);color:var(--muted);border:1px solid var(--line);padding:7px 14px;border-radius:999px;font-weight:500;font-size:13px;white-space:nowrap;box-shadow:0 6px 20px -10px rgba(0,0,0,.35);animation:tIn .25s ease-out}
 .toast::before{content:'';display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--acc);margin-right:8px;vertical-align:middle}
 @keyframes tIn{from{opacity:0;transform:translate(-50%,6px)}to{opacity:1;transform:translate(-50%,0)}}
+
+/* ===== Spacing (23 Dis 2026) =====
+   Satu skala: 8 dalam kumpulan, 16 margin skrin / padding kad / antara kad, 24 antara seksyen. 4 hanya untuk jarak halus (tajuk dengan subtajuk).
+   Kawasan tekan sekurang-kurangnya 48. Jarak antara blok skrin ditetapkan di sini sahaja, bukan dengan style="" dalam app.js.
+   Halaman mushaf (.mush-wrap) sengaja tidak disentuh. */
+:root{--s0:4px;--s1:8px;--s2:16px;--s3:24px;--tap:48px;--tabh:66px}
+/* Margin skrin */
+.app{padding-left:max(var(--s2),env(safe-area-inset-left,0px));padding-right:max(var(--s2),env(safe-area-inset-right,0px))}
+footer{padding:0 max(var(--s2),env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + var(--s1)) max(var(--s2),env(safe-area-inset-left,0px))}
+main{padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--tabh) + var(--s1) + var(--s3))}
+.tabs{height:var(--tabh);padding:var(--s1);gap:var(--s0)}
+header{gap:var(--s1);padding:calc(env(safe-area-inset-top,0px) + var(--s1)) 0 var(--s1)}
+.brand{min-height:var(--tap)}
+.iconbtn{width:var(--tap);height:var(--tap)}
+.langsw{height:var(--tap);padding:var(--s0);border-radius:24px}
+/* Susunan menegak: 16 antara blok, kemudian pengecualian */
+#view>*{margin-block:0}
+#view>*+*{margin-top:var(--s2)}
+#view>h1+.sub{margin-top:var(--s0)}
+#view>.top+.sub,#view>.back+.dhead{margin-top:0} /* .top dan .back sudah setinggi 48 */
+#view>.sect,#view>.sub+.sect,#view>.quote,#view>.sopts+.btn,#view>.cta,#view>.credit,#view>.ulrow{margin-top:var(--s3)}
+#view>.sect+*,#view>.focus+.kpi,#view>.qcard+.extra,#view>.extra+*,#view>.hintbtn,#view>.stats+.rule,#view>.book+.side,#view>.jnav+.jlinks,#view>.group+.tapwr,#view>.btn+.cta,#view>.ulrow+.ndfoot{margin-top:var(--s1)}
+#view>.extra+.qtools{margin-top:var(--s2)}
+h1{margin:0}
+.sub{margin:0}
+.top{gap:var(--s2);min-height:var(--tap)}
+.top .sub{margin-top:var(--s0)}
+.top>.link{min-height:var(--tap)}
+.row,.stats,.qtools,.jnav,.fc-act,.edbtn,.segrow,.sopts,.modes{gap:var(--s1)}
+.cta{display:grid;gap:var(--s1);justify-items:center}
+.cta .link,.jlinks .link{min-height:var(--tap);padding:0 var(--s2)}
+.jlinks{gap:var(--s1)}
+.btn.small{min-height:var(--tap)}
+.sect{margin-inline:0}
+.sect .link{padding:var(--s2) 0 var(--s2) var(--s3);margin:calc(var(--s2)*-1) 0}
+.rule,.fine,.tapwr,.credit,.quote{margin-inline:0}
+/* Padding kad: 16 di semua sisi */
+.focus,.kpi,.addq,.dn,.panel,.stat,.verdict,.postip,.preview,.ncat,.extra,.grow,.group.pad,.qcard,.nrow,.note .nrow{padding:var(--s2)}
+.qcard.big{padding:var(--s2)}
+.sumcard,.empty{padding:var(--s3)}
+/* Utama */
+.hm-head{margin:0}
+.fc-mid{gap:var(--s2);margin:var(--s2) 0}
+.focus>.fc-t{margin-top:var(--s2)}
+.focus>p{margin-bottom:var(--s2)}
+.addq,.dn,.grow{gap:var(--s2)}
+/* Tebuk: pilih mod dan borang */
+.mode{gap:var(--s1);padding:var(--s1)}
+.mode .tick{margin-right:var(--s1)}
+label.f{margin:var(--s2) 0 var(--s1)}
+.opts{margin:0}
+.opts label.f,.panel>.row:first-child label.f{margin-top:0}
+.opts .sub{margin-top:var(--s1)}
+.preview{margin-top:var(--s2)}
+.panel>.btn[type=submit],.edbtn{margin-top:var(--s2)}
+.edt{margin:0}
+input[type=date]{margin-top:var(--s1)}
+.fpanel .link{min-height:var(--tap);margin:var(--s1) auto 0;padding:0 var(--s2)}
+/* Soalan, kenal pasti, keputusan */
+.qcard .lbl{margin-bottom:var(--s1)}
+.quran.mini{font-size:21px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.qtools{margin:0}
+.hintbtn{gap:var(--s1);min-height:var(--tap);padding:0 var(--s2);margin-inline:auto}
+.scorep{padding:0 var(--s2);margin:0}
+.sopt{gap:var(--s2);min-height:56px;padding:var(--s1) var(--s2)}
+.book{margin-inline:0}
+.postip b{margin-bottom:var(--s0)}
+.verdict{gap:var(--s1)}
+#view>#pg{margin-inline:2px} /* margin skrin 18 -> 16: kekalkan lebar mushaf (saiz dan jarak baris) sama seperti sebelum ini */
+.pgb{min-width:var(--tap)}
+#view>.ncat+#pg{margin-top:var(--s2)}
+.sring-n{top:var(--s3)}
+.sumcard h2{margin:var(--s1) 0 var(--s0)}
+/* Catatan */
+.seg{padding:var(--s0);gap:var(--s0)}
+.seg button,.langsw button{position:relative}
+.seg button::after{content:"";position:absolute;inset:-5px 0} /* pil 38, kawasan tekan 48 */
+.langsw button::after{content:"";position:absolute;inset:-5px 0}
+.nrow .open,.dhead{gap:var(--s2)}
+.nrow{gap:0} /* .ck 48 sudah ada ruang di sekeliling bulatan */
+.ck{width:var(--tap);height:var(--tap);margin-right:-11px} /* bulatan 26 sejajar dengan padding 16 */
+.nrow .t .aw{margin-top:0}
+.nrow .t>.kl,.note .kl{gap:var(--s1);margin-top:var(--s0)}
+.nrow .t .ub,.ub{margin-top:var(--s1);gap:var(--s0)}
+.ub em{margin-left:var(--s0)}
+.datab summary.sect{min-height:var(--tap);margin:0}
+.datab .grow{gap:var(--s1)}
+.fine{margin-top:var(--s1)}
+.empty>.star{margin-bottom:var(--s1)}
+.empty b{margin-bottom:var(--s0)}
+.empty .cta{margin-top:var(--s2)}
+.back{min-height:var(--tap);padding:0 var(--s2) 0 0}
+.ncat small{margin-bottom:var(--s0)}
+.ulrow{gap:var(--s2)}.ulrow .boxes{gap:var(--s1)}.ulrow .box{height:var(--tap)}
+.sw2{gap:var(--s1);min-height:var(--tap)}
+.ndfoot .del{min-height:var(--tap);padding:0}
+/* Pencapaian */
+.hday{padding:var(--s2) var(--s2) 0}
+.hday+.grow{padding-top:var(--s1)}
+/* Skrin pendek (iPhone SE): pilihan surah serapat yang boleh tanpa kurang daripada 48 */
+@media (max-height:700px){.sopt{min-height:var(--tap)}}
